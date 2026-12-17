@@ -2,7 +2,7 @@
 
 :root,
 [data-theme="dark"] {
-  --bg-ground: #050507;
+  --bg-ground: #000000;
   --bg-surface: #0d0e12;
   --bg-elevated: #16171d;
   --border-subtle: rgba(255, 255, 255, 0.09);

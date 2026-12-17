@@ -31,62 +31,42 @@ const FRAGMENT_SHADER = `
   uniform float u_intensity;
   uniform float u_mouseInfluence;
 
-  float hash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    float a = hash(i);
-    float b = hash(i + vec2(1.0, 0.0));
-    float c = hash(i + vec2(0.0, 1.0));
-    float d = hash(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-  }
-
-  float rayShaft(vec2 origin, vec2 dir, vec2 uv, float seed, float speed, float spread) {
+  float rayBeam(vec2 origin, vec2 dir, vec2 uv, float freq, float phase, float speed, float spread) {
     vec2 toUv = uv - origin;
     float dist = length(toUv);
     vec2 normToUv = toUv / max(dist, 0.0001);
 
     float angle = atan(normToUv.y, normToUv.x) - atan(dir.y, dir.x);
-    float angularBand = exp(-abs(angle) * spread);
+    float envelope = exp(-abs(angle) * spread);
 
-    float shimmer = 0.5 + 0.5 * sin(angle * 16.0 + u_time * speed + seed * 6.2831);
-    float fineRays = 0.5 + 0.5 * sin(angle * 38.0 - u_time * speed * 0.7 + seed * 12.0);
-    float n = noise(vec2(angle * 8.0 + seed * 10.0, u_time * 0.25));
+    // Smooth continuous volumetric ray bands (no spotty noise)
+    float waveA = 0.5 + 0.5 * sin(angle * freq + u_time * speed + phase);
+    float waveB = 0.5 + 0.5 * sin(angle * (freq * 1.73) - u_time * (speed * 0.65) + phase * 1.4);
+    float streak = pow(0.6 * waveA + 0.4 * waveB, 1.8);
 
-    float falloff = exp(-dist * 1.15);
-    return angularBand * falloff * (0.45 * shimmer + 0.35 * fineRays + 0.35 * n);
+    float falloff = exp(-dist * 0.85);
+    return envelope * falloff * streak;
   }
 
   void main() {
     vec2 aspect = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
     vec2 uv = vUv * aspect;
 
-    // Top-right light origin cascading diagonally across the viewport
-    vec2 origin = vec2(1.06 * aspect.x, 1.08);
-    vec2 baseDir = normalize(vec2(-0.78, -0.62));
+    // Top-right origin cascading diagonally across pure black
+    vec2 origin = vec2(1.04 * aspect.x, 1.06);
+    vec2 baseDir = normalize(vec2(-0.76, -0.65));
     vec2 mouseDir = normalize((u_mouse * aspect) - origin);
     vec2 dir = normalize(mix(baseDir, mouseDir, u_mouseInfluence));
 
-    float r1 = rayShaft(origin, dir, uv, 0.13, 0.75, 2.2);
-    float r2 = rayShaft(origin, normalize(dir + vec2(0.08, -0.05)), uv, 0.47, 0.55, 3.1);
-    float r3 = rayShaft(origin, normalize(dir + vec2(-0.07, 0.06)), uv, 0.81, 0.95, 1.85);
+    float r1 = rayBeam(origin, dir, uv, 14.0, 0.2, 0.65, 2.0);
+    float r2 = rayBeam(origin, normalize(dir + vec2(0.06, -0.04)), uv, 24.0, 1.7, 0.48, 2.7);
+    float r3 = rayBeam(origin, normalize(dir + vec2(-0.05, 0.05)), uv, 9.0, 3.1, 0.82, 1.55);
 
-    // Subtle atmospheric corner glow
+    // Smooth corner bloom
     float cornerDist = length(uv - origin);
-    float glow = exp(-cornerDist * 1.8) * 0.45;
+    float bloom = exp(-cornerDist * 1.45) * 0.55;
 
-    // Subtle floating dust motes inside the shafts
-    vec2 dustUv = uv * 18.0 + vec2(-u_time * 0.18, -u_time * 0.12);
-    float dust = smoothstep(0.82, 0.98, noise(dustUv)) * (r1 + r2) * 0.35;
-
-    vec3 col = u_color1 * (r1 * 0.55 + r3 * 0.35 + glow) + u_color2 * (r2 * 0.5 + dust);
+    vec3 col = u_color1 * (r1 * 0.72 + r3 * 0.45 + bloom) + u_color2 * (r2 * 0.55);
     col *= u_intensity;
 
     gl_FragColor = vec4(col, 1.0);
@@ -94,10 +74,10 @@ const FRAGMENT_SHADER = `
 `;
 
 export function SideRays({
-  raysColor1 = [0.95, 0.96, 1.0],
-  raysColor2 = [0.62, 0.65, 0.72],
-  speed = 1.0,
-  intensity = 0.55,
+  raysColor1 = [1.0, 0.99, 0.96],
+  raysColor2 = [0.85, 0.86, 0.9],
+  speed = 0.9,
+  intensity = 0.72,
   mouseInfluence = 0.14,
 }: SideRaysProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,7 +85,7 @@ export function SideRays({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const gl = canvas.getContext('webgl', { alpha: true, antialias: true });
+    const gl = canvas.getContext('webgl', { alpha: false, antialias: true });
     if (!gl) return;
 
     const compile = (type: number, source: string) => {
@@ -211,7 +191,7 @@ export function SideRays({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 opacity-90"
+      className="pointer-events-none fixed inset-0 z-0"
     />
   );
 }

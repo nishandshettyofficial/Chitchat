@@ -114,7 +114,7 @@ export function ChatTab({
             <p className="text-sm text-[var(--text-secondary)]">
               Room is live and empty.
             </p>
-            <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               {e2ee ? 'Messages are encrypted in your browser before sending.' : 'Messages live in RAM only.'}
             </p>
           </div>
@@ -131,7 +131,7 @@ export function ChatTab({
   return (
               <div key={msg.id} className={`group flex items-start gap-3 ${isMine ? 'flex-row-reverse text-right' : ''}`}>
                 <div
-                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold text-white"
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
                   style={{ backgroundColor: msg.senderColor }}
                 >
                   {msg.senderCodename[0]}
@@ -142,14 +142,14 @@ export function ChatTab({
                       {msg.senderCodename}
                       {isMine ? ' (you)' : ''}
                     </span>
-                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="text-[11px] text-[var(--text-muted)]">
                       {new Date(msg.createdAt).toLocaleTimeString([], {
                         hour: '2-digit',
                         minute: '2-digit',
                       })}
                     </span>
                     {burnLeft !== null && (
-                      <span className="inline-flex items-center gap-1 rounded bg-[var(--accent-dim)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent)]">
+                      <span className="inline-flex items-center gap-1 rounded bg-[var(--accent-dim)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--accent)]">
                         <Flame className="h-2.5 w-2.5" />
                         {burnLeft}s
                       </span>
@@ -180,7 +180,7 @@ export function ChatTab({
                         }`}
                       >
                         <span>{emoji}</span>
-                        <span className="font-mono text-[11px]">{users.length}</span>
+                        <span className="text-[11px]">{users.length}</span>
                       </button>
                     ))}
 
@@ -207,7 +207,7 @@ export function ChatTab({
 
       {/* Typing indicator */}
       {peerTypingCount > 0 && (
-        <div className="px-4 pb-1 font-mono text-[11px] text-[var(--text-muted)] sm:px-6">
+        <div className="px-4 pb-1 text-[11px] text-[var(--text-muted)] sm:px-6">
           {peerTypingCount === 1 ? 'Someone is typing...' : `${peerTypingCount} people are typing...`}
         </div>
       )}
@@ -223,7 +223,7 @@ export function ChatTab({
             type="button"
             onClick={cycleBurn}
             title="Cycle burn-after-read timer"
-            className={`inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-2 font-mono text-xs transition-colors duration-150 ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-2 text-xs transition-colors duration-150 ${
               burnSeconds
                 ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
                 : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'

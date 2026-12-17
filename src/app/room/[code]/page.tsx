@@ -239,7 +239,7 @@ export default function RoomPage() {
   if (!room || !me) {
     return (
       <main className="flex min-h-screen items-center justify-center px-6">
-        <p className="font-mono text-sm text-[var(--text-muted)]">Connecting to {roomCode}...</p>
+        <p className="text-sm text-[var(--text-muted)]">Connecting to {roomCode}...</p>
       </main>
     );
   }
@@ -263,7 +263,7 @@ export default function RoomPage() {
           <div className="flex items-center gap-2">
             <span className="font-mono text-sm font-semibold tracking-wider">{room.code}</span>
             {room.e2ee && <Lock className="h-3.5 w-3.5 text-[var(--accent)]" />}
-            <span className="font-mono text-xs text-[var(--text-muted)]">{remaining}</span>
+            <span className="text-xs text-[var(--text-muted)]">{remaining}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -325,7 +325,7 @@ export default function RoomPage() {
                   <Lock className="h-3 w-3 text-[var(--accent)]" aria-label="End-to-end encrypted" />
                 )}
               </div>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+              <span className="text-[11px] text-[var(--text-muted)]">
                 Expires in {remaining}
               </span>
             </div>
@@ -354,7 +354,7 @@ export default function RoomPage() {
               <div className="rounded-lg bg-white p-2">
                 <QRCodeSVG value={shareUrl} size={140} />
               </div>
-              <p className="mt-2 text-center font-mono text-[10px] text-[var(--text-muted)]">
+              <p className="mt-2 text-center text-[11px] text-[var(--text-muted)]">
                 Scan to join {room.code}
               </p>
             </div>
@@ -362,7 +362,7 @@ export default function RoomPage() {
 
           {/* Channels */}
           <div className="space-y-1">
-            <p className="px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <p className="px-2 text-[11px] font-semibold text-[var(--text-muted)]">
               Channels
             </p>
             {CHANNELS.map((ch) => {
@@ -384,7 +384,7 @@ export default function RoomPage() {
                     {ch.slug}
                   </span>
                   {count > 0 && (
-                    <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                    <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)]">
                       {count}
                     </span>
                   )}
@@ -406,7 +406,7 @@ export default function RoomPage() {
                 <p className="truncate text-xs font-medium text-[var(--text-primary)]">
                   {me.codename}
                 </p>
-                <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                <p className="text-[11px] text-[var(--text-muted)]">
                   {me.isHost ? 'Host' : 'Anonymous'}
                 </p>
               </div>
@@ -468,7 +468,7 @@ export default function RoomPage() {
           </div>
           <div className="flex items-center gap-3">
             {room.e2ee && !e2eeKey && (
-              <span className="font-mono text-[11px] text-amber-300">
+              <span className="text-xs text-amber-400">
                 Missing #k= key in URL
               </span>
             )}
@@ -559,7 +559,7 @@ export default function RoomPage() {
       {/* Right Discord Online Personas Rail (Large screens) */}
       <aside className="relative z-10 hidden w-52 shrink-0 flex-col rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-3 backdrop-blur-sm lg:flex">
         <div className="mb-3 flex items-center justify-between px-1">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          <span className="text-[11px] font-semibold text-[var(--text-muted)]">
             Online — {room.participants.length}
           </span>
           <Users className="h-3.5 w-3.5 text-[var(--text-muted)]" />
@@ -581,7 +581,7 @@ export default function RoomPage() {
                 </span>
               </span>
               {p.isHost && (
-                <span className="font-mono text-[10px] text-[var(--accent)]">HOST</span>
+                <span className="text-[11px] font-medium text-[var(--accent)]">Host</span>
               )}
             </div>
           ))}

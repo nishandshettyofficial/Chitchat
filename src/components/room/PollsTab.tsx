@@ -200,7 +200,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     {dec?.question ?? '...'}
                   </h3>
-                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  <span className="text-[11px] text-[var(--text-muted)]">
                     {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
                   </span>
                 </div>
@@ -228,7 +228,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
                           <span className="font-medium text-[var(--text-primary)]">
                             {dec?.options[idx] ?? '...'}
                           </span>
-                          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                          <span className="text-[11px] text-[var(--text-secondary)]">
                             {pct}%
                           </span>
                         </div>

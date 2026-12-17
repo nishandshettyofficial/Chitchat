@@ -73,7 +73,7 @@ export default function HomePage() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="cursor-pointer bg-transparent p-0 text-[15px] font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
+            className="cursor-pointer bg-transparent p-0 text-[15px] font-semibold text-[var(--text-primary)] focus:outline-none"
           >
             ChitChat
           </button>
@@ -82,23 +82,16 @@ export default function HomePage() {
 
       <main className="relative z-10 mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-6 pb-16">
         <section className="space-y-8">
-          {/* Editorial Headline */}
           <div className="space-y-3 text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3 py-1 text-[11px] text-[var(--text-secondary)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span>RAM-only · Zero accounts</span>
-            </div>
-            <h1 className="text-4xl font-medium leading-[1.08] tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
-              Drop a code. Talk freely.
+            <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              Private rooms with a code
             </h1>
             <p className="mx-auto max-w-md text-[15px] leading-relaxed text-[var(--text-secondary)]">
-              Private rooms that live in memory only—encrypted in your browser, with burn-after-read messages, polls, Q&amp;A, and a shared canvas.
+              Create a temporary room, share the code, and chat without signing up or leaving history behind.
             </p>
           </div>
 
-          {/* Spotlight Command Dock */}
           <div className="apple-glass-elevated overflow-hidden rounded-xl">
-            {/* Segmented Mode Tabs */}
             <div className="grid grid-cols-2 border-b border-[var(--border-subtle)] bg-[var(--bg-ground)]/40 p-1">
               <button
                 type="button"
@@ -160,7 +153,7 @@ export default function HomePage() {
                     }`}
                   >
                     <Lock className="h-3.5 w-3.5" />
-                    {e2ee ? 'E2EE On' : 'E2EE Off'}
+                    {e2ee ? 'Encrypted' : 'Standard'}
                   </button>
                 </div>
 
@@ -170,7 +163,7 @@ export default function HomePage() {
                   disabled={creating}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
                 >
-                  <span>{creating ? 'Creating room...' : 'Start Anonymous Room'}</span>
+                  <span>{creating ? 'Creating room...' : 'Create Room'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
@@ -184,7 +177,7 @@ export default function HomePage() {
                     placeholder="Enter code (e.g. X9K-42M)"
                     maxLength={10}
                     autoFocus
-                    className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)]/60 px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
+                    className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)]/60 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -205,15 +198,14 @@ export default function HomePage() {
             )}
           </div>
 
-          {/* Quiet Capability Strip */}
           <div className="grid grid-cols-2 gap-4 pt-2 text-xs text-[var(--text-muted)] sm:grid-cols-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
-              <span>Browser E2EE</span>
+              <span>Browser encrypted</span>
             </div>
             <div className="flex items-center gap-2">
               <Flame className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
-              <span>Burn timers</span>
+              <span>Auto-burn chat</span>
             </div>
             <div className="flex items-center gap-2">
               <BarChart3 className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
@@ -221,7 +213,7 @@ export default function HomePage() {
             </div>
             <div className="flex items-center gap-2">
               <PenTool className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
-              <span>Live doodle</span>
+              <span>Shared doodle</span>
             </div>
           </div>
         </section>

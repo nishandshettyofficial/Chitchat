@@ -68,7 +68,7 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
         {sorted.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <p className="text-sm text-[var(--text-secondary)]">No questions or confessions yet.</p>
-            <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Drop an anonymous prompt below—top upvoted items rise to the top.
             </p>
           </div>
@@ -81,7 +81,7 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
                 className="flex items-start justify-between gap-4 py-4"
               >
                 <div className="min-w-0 flex-1">
-                  <span className="font-mono text-[11px]" style={{ color: item.authorColor }}>
+                  <span className="text-xs font-medium" style={{ color: item.authorColor }}>
                     {item.authorCodename}
                   </span>
                   <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--text-primary)]">
@@ -98,7 +98,7 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
                   }`}
                 >
                   <ArrowUp className="h-3.5 w-3.5" />
-                  <span className="font-mono text-[11px] font-semibold">{item.upvoterIds.length}</span>
+                  <span className="text-[11px] font-semibold">{item.upvoterIds.length}</span>
                 </button>
               </div>
             );

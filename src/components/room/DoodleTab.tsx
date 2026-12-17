@@ -119,7 +119,7 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
                 key={w}
                 type="button"
                 onClick={() => setWidth(w)}
-                className={`rounded px-2 py-0.5 font-mono text-[11px] ${
+                className={`rounded px-2 py-0.5 text-[11px] ${
                   width === w ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
                 }`}
               >

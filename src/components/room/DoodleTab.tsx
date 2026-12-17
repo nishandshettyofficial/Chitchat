@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import type { DoodleStroke } from '@/lib/types';
 
-const PALETTE = ['#10b981', '#38bdf8', '#f59e0b', '#f43f5e', '#f4f4f6'];
+const PALETTE = ['#111111', '#ff5600', '#0284c7', '#16a34a', '#dc2626'];
 
 interface DoodleTabProps {
   strokes: DoodleStroke[];
@@ -108,7 +108,7 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
               onClick={() => setColor(swatch)}
               aria-label={`Color ${swatch}`}
               className={`h-6 w-6 rounded-full border-2 transition-transform ${
-                color === swatch ? 'scale-110 border-white' : 'border-transparent'
+                color === swatch ? 'scale-110 border-[var(--text-primary)] ring-2 ring-[var(--border-strong)]' : 'border-transparent'
               }`}
               style={{ backgroundColor: swatch }}
             />
@@ -139,7 +139,7 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0f1114]">
+      <div className="overflow-hidden rounded border border-[var(--border-subtle)] bg-white">
         <canvas
           ref={canvasRef}
           width={960}

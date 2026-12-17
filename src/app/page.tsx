@@ -60,24 +60,24 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-12">
-      <header className="mb-14 flex items-center justify-between">
-        <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+    <main className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-6 py-12">
+      <header className="mb-14 flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
+        <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
           ChitChat
         </span>
-        <span className="font-mono text-[11px] text-[var(--text-muted)]">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
           No sign-up · RAM-only
         </span>
       </header>
 
       <div className="grid items-center gap-12 lg:grid-cols-12">
-        {/* Left column: Minimal room entry */}
-        <section className="space-y-6 lg:col-span-5">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)]">
+        {/* Left column: Intercom editorial + crisp 4px controls */}
+        <section className="space-y-7 lg:col-span-5">
+          <div className="space-y-3">
+            <h1 className="text-4xl font-medium leading-[1.05] tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
               Anonymous rooms. Zero trace.
             </h1>
-            <p className="text-sm text-[var(--text-secondary)]">
+            <p className="text-base text-[var(--text-secondary)]">
               Create a code, share the link, and chat without names.
             </p>
           </div>
@@ -87,13 +87,12 @@ export default function HomePage() {
               type="button"
               onClick={handleCreateRoom}
               disabled={creating}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.01] disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               {creating ? 'Creating...' : 'Create Room'}
             </button>
 
-            {/* Compact inline options */}
             <div className="flex items-center justify-between px-0.5 text-xs text-[var(--text-muted)]">
               <div className="flex items-center gap-1">
                 {TTL_OPTIONS.map((opt) => (
@@ -101,10 +100,10 @@ export default function HomePage() {
                     key={opt.value}
                     type="button"
                     onClick={() => setTtl(opt.value)}
-                    className={`rounded px-2 py-0.5 font-mono transition-colors ${
+                    className={`rounded px-2 py-1 font-mono transition-colors duration-150 ${
                       ttl === opt.value
-                        ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                        : 'hover:text-[var(--text-secondary)]'
+                        ? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                        : 'hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {opt.label}
@@ -115,10 +114,10 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setE2ee((prev) => !prev)}
-                className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono transition-colors ${
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 font-mono transition-colors duration-150 ${
                   e2ee
-                    ? 'bg-[var(--accent-dim)] text-[var(--accent)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                    ? 'bg-[var(--accent-dim)] font-medium text-[var(--accent)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Lock className="h-3 w-3" />
@@ -129,7 +128,9 @@ export default function HomePage() {
 
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">or join</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+              or join
+            </span>
             <div className="h-px flex-1 bg-[var(--border-subtle)]" />
           </div>
 
@@ -140,12 +141,12 @@ export default function HomePage() {
               onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
               placeholder="Room code (e.g. X9K-42M)"
               maxLength={10}
-              className="apple-glass flex-1 rounded-lg px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
             />
             <button
               type="submit"
               aria-label="Join room"
-              className="apple-glass-elevated inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-white/30"
+              className="inline-flex items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)]"
             >
               Join
               <ArrowRight className="h-4 w-4" />
@@ -159,7 +160,7 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* Right column: Stageshow product preview */}
+        {/* Right column: Stageshow Intercom Messenger preview */}
         <section className="lg:col-span-7">
           <ChitChatStage />
         </section>

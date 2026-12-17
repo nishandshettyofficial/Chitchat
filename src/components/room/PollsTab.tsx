@@ -174,7 +174,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
         <button
           type="submit"
           disabled={!question.trim() || !opt1.trim() || !opt2.trim() || (e2ee && !e2eeKey)}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-black hover:opacity-90 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" />
           Launch Poll

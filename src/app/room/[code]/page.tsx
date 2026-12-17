@@ -253,7 +253,7 @@ export default function RoomPage() {
   return (
     <div className="mx-auto flex h-screen max-w-7xl flex-col gap-3 p-3 sm:p-4 md:flex-row">
       {/* Mobile Header + Channel Pills */}
-      <div className="flex flex-col gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 md:hidden">
+      <div className="flex flex-col gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-mono text-sm font-semibold tracking-wider">{room.code}</span>
@@ -307,7 +307,7 @@ export default function RoomPage() {
       </div>
 
       {/* Left Discord Channel Rail (Desktop) */}
-      <aside className="relative hidden w-60 shrink-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 md:flex">
+      <aside className="relative hidden w-60 shrink-0 flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:flex">
         <div className="space-y-4">
           {/* Room identity header */}
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
@@ -329,7 +329,7 @@ export default function RoomPage() {
                 type="button"
                 onClick={handleCopy}
                 title="Copy invite link"
-                className="rounded-lg border border-[var(--border-subtle)] bg-white/5 p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
               >
                 {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
               </button>
@@ -337,7 +337,7 @@ export default function RoomPage() {
                 type="button"
                 onClick={() => setShowQr((prev) => !prev)}
                 title="Show QR code"
-                className="rounded-lg border border-[var(--border-subtle)] bg-white/5 p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
               >
                 <QrCode className="h-3.5 w-3.5" />
               </button>
@@ -368,10 +368,10 @@ export default function RoomPage() {
                   key={ch.id}
                   type="button"
                   onClick={() => setActiveTab(ch.id)}
-                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-150 ${
+                  className={`flex w-full items-center justify-between rounded px-2.5 py-2 text-xs font-medium transition-colors duration-150 ${
                     active
-                      ? 'bg-white/12 text-[var(--text-primary)]'
-                      : 'text-[var(--text-secondary)] hover:bg-white/[0.05] hover:text-[var(--text-primary)]'
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/60 hover:text-[var(--text-primary)]'
                   }`}
                 >
                   <span className="inline-flex items-center gap-2">
@@ -379,7 +379,7 @@ export default function RoomPage() {
                     {ch.slug}
                   </span>
                   {count > 0 && (
-                    <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                    <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
                       {count}
                     </span>
                   )}
@@ -391,7 +391,7 @@ export default function RoomPage() {
 
         {/* Discord-style bottom Persona + Privacy Dock */}
         <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
-          <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/25 px-2.5 py-2">
+          <div className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2">
             <div className="flex min-w-0 items-center gap-2">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
@@ -442,7 +442,7 @@ export default function RoomPage() {
               <button
                 type="button"
                 onClick={() => setConfirmNuke(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-500/25 bg-red-500/10 py-1.5 text-xs font-medium text-red-300 transition-colors duration-150 hover:bg-red-500/20"
+                className="flex w-full items-center justify-center gap-1.5 rounded border border-red-300 bg-red-50 py-1.5 text-xs font-medium text-red-700 transition-colors duration-150 hover:bg-red-100"
               >
                 <Bomb className="h-3.5 w-3.5" />
                 Nuke Room
@@ -452,8 +452,8 @@ export default function RoomPage() {
         </div>
       </aside>
 
-      {/* Center Frosted Channel Workspace */}
-      <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      {/* Center Intercom Messenger Workspace */}
+      <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
             <Hash className="h-4 w-4 text-[var(--text-muted)]" />
@@ -528,12 +528,12 @@ export default function RoomPage() {
         </div>
 
         {privacyBlur && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/45 backdrop-blur-sm">
+          <div className="apple-glass absolute inset-0 z-20 flex flex-col items-center justify-center gap-3">
             <p className="text-sm font-medium text-[var(--text-primary)]">Privacy Blur Active</p>
             <button
               type="button"
               onClick={() => setPrivacyBlur(false)}
-              className="rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-black"
+              className="rounded bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white"
             >
               Reveal Room
             </button>
@@ -542,7 +542,7 @@ export default function RoomPage() {
       </main>
 
       {/* Right Discord Online Personas Rail (Large screens) */}
-      <aside className="hidden w-52 shrink-0 flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 lg:flex">
+      <aside className="hidden w-52 shrink-0 flex-col rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 lg:flex">
         <div className="mb-3 flex items-center justify-between px-1">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Online — {room.participants.length}

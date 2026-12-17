@@ -129,16 +129,16 @@ export function ChatTab({
   }
 
   return (
-              <div key={msg.id} className="group flex items-start gap-3">
+              <div key={msg.id} className={`group flex items-start gap-3 ${isMine ? 'flex-row-reverse text-right' : ''}`}>
                 <div
-                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold text-black"
+                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold text-white"
                   style={{ backgroundColor: msg.senderColor }}
                 >
                   {msg.senderCodename[0]}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold" style={{ color: msg.senderColor }}>
+                <div className={`min-w-0 max-w-[78%] ${isMine ? 'items-end' : ''}`}>
+                  <div className={`flex flex-wrap items-center gap-2 ${isMine ? 'justify-end' : ''}`}>
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">
                       {msg.senderCodename}
                       {isMine ? ' (you)' : ''}
                     </span>
@@ -149,19 +149,25 @@ export function ChatTab({
                       })}
                     </span>
                     {burnLeft !== null && (
-                      <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-400">
+                      <span className="inline-flex items-center gap-1 rounded bg-[var(--accent-dim)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--accent)]">
                         <Flame className="h-2.5 w-2.5" />
                         {burnLeft}s
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-primary)]">
+                  <p
+                    className={`mt-1 inline-block whitespace-pre-wrap break-words rounded-md px-3.5 py-2 text-left text-sm leading-relaxed ${
+                      isMine
+                        ? 'bg-[#111111] text-white'
+                        : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                    }`}
+                  >
                     {text}
                   </p>
 
                   {/* Reactions row */}
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 ${isMine ? 'justify-end' : ''}`}>
                     {Object.entries(msg.reactions).map(([emoji, users]) => (
                       <button
                         key={emoji}
@@ -217,10 +223,10 @@ export function ChatTab({
             type="button"
             onClick={cycleBurn}
             title="Cycle burn-after-read timer"
-            className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-2 font-mono text-xs transition-colors ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-2 font-mono text-xs transition-colors duration-150 ${
               burnSeconds
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-ground)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
@@ -238,13 +244,13 @@ export function ChatTab({
                 : 'Write an anonymous message...'
             }
             maxLength={4000}
-            className="min-w-[200px] flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
+            className="min-w-[200px] flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none disabled:opacity-50"
           />
 
           <button
             type="submit"
             disabled={!draft.trim() || (e2ee && !e2eeKey)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-black transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             <Send className="h-3.5 w-3.5" />
             Send

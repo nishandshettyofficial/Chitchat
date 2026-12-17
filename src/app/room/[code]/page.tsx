@@ -4,9 +4,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AlertTriangle, BarChart3, HelpCircle, MessageSquare, PenTool } from 'lucide-react';
 import { ChatTab } from '@/components/room/ChatTab';
+import { DoodleTab } from '@/components/room/DoodleTab';
+import { PollsTab } from '@/components/room/PollsTab';
+import { QaTab } from '@/components/room/QaTab';
 import { RoomHeader } from '@/components/room/RoomHeader';
 import { getSocket } from '@/lib/socket';
-import type { ChatMessage, Participant, PollItem, QaItem, RoomSnapshot } from '@/lib/types';
+import type { ChatMessage, DoodleStroke, Participant, PollItem, QaItem, RoomSnapshot } from '@/lib/types';
 
 type TabKey = 'chat' | 'qa' | 'polls' | 'doodle';
 
@@ -112,6 +115,14 @@ export default function RoomPage() {
       );
     };
 
+    const onDoodleStroke = (stroke: DoodleStroke) => {
+      setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
+    };
+
+    const onDoodleCleared = () => {
+      setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
+    };
+
     const onRoomNuked = () => {
       setClosedReason('This room was nuked by the host. Everything has been wiped from memory.');
     };
@@ -129,6 +140,8 @@ export default function RoomPage() {
     socket.on('qa_updated', onQaUpdated);
     socket.on('poll_created', onPollCreated);
     socket.on('poll_updated', onPollUpdated);
+    socket.on('doodle_stroke', onDoodleStroke);
+    socket.on('doodle_cleared', onDoodleCleared);
     socket.on('room_nuked', onRoomNuked);
     socket.on('room_expired', onRoomExpired);
 
@@ -142,6 +155,8 @@ export default function RoomPage() {
       socket.off('qa_updated', onQaUpdated);
       socket.off('poll_created', onPollCreated);
       socket.off('poll_updated', onPollUpdated);
+      socket.off('doodle_stroke', onDoodleStroke);
+      socket.off('doodle_cleared', onDoodleCleared);
       socket.off('room_nuked', onRoomNuked);
       socket.off('room_expired', onRoomExpired);
     };
@@ -243,10 +258,40 @@ export default function RoomPage() {
             />
           )}
 
-          {activeTab !== 'chat' && (
-            <div className="p-8 text-center text-sm text-[var(--text-muted)]">
-              Coming up in the next milestone...
-            </div>
+          {activeTab === 'qa' && (
+            <QaTab
+              items={room.qaItems}
+              myId={me.id}
+              e2ee={room.e2ee}
+              e2eeKey={e2eeKey}
+              onAdd={(payload) => socket.emit('qa_add', payload)}
+              onUpvote={(qaId) => socket.emit('qa_upvote', { qaId })}
+            />
+          )}
+
+          {activeTab === 'polls' && (
+            <PollsTab
+              polls={room.polls}
+              myId={me.id}
+              e2ee={room.e2ee}
+              e2eeKey={e2eeKey}
+              onCreatePoll={(payload) => socket.emit('poll_create', payload)}
+              onVote={(pollId, optionIndex) => socket.emit('poll_vote', { pollId, optionIndex })}
+            />
+          )}
+
+          {activeTab === 'doodle' && (
+            <DoodleTab
+              strokes={room.doodles}
+              onStroke={(stroke) => {
+                setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
+                socket.emit('doodle_stroke', stroke);
+              }}
+              onClear={() => {
+                setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
+                socket.emit('doodle_clear');
+              }}
+            />
           )}
         </div>
 

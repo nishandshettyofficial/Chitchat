@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Flame, HelpCircle, Lock, MessageSquare } from 'lucide-react';
+import { ArrowRight, Lock } from 'lucide-react';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { generateRoomKey } from '@/lib/crypto';
@@ -15,37 +15,24 @@ const TTL_OPTIONS: { label: string; value: RoomTtlMinutes }[] = [
   { label: '24 hours', value: 1440 },
 ];
 
-const ROOM_PRESETS: {
-  title: string;
-  description: string;
-  meta: string;
-  ttl: RoomTtlMinutes;
-  e2ee: boolean;
-  icon: typeof Flame;
-}[] = [
+const HOW_IT_WORKS = [
   {
-    title: 'Quick Drop',
-    description: 'Short-lived encrypted room for passing links, notes, or sensitive text.',
-    meta: '15 min · Encrypted',
-    ttl: 15,
-    e2ee: true,
-    icon: Flame,
+    step: '1',
+    title: 'Create a room',
+    description:
+      'Choose how long the room stays open (15 min, 1 hour, or 24 hours) and get a unique 6-character code.',
   },
   {
-    title: 'Group Hangout',
-    description: 'Live chat with reactions, polls, icebreakers, and a shared doodle canvas.',
-    meta: '1 hour · Encrypted',
-    ttl: 60,
-    e2ee: true,
-    icon: MessageSquare,
+    step: '2',
+    title: 'Share the code or link',
+    description:
+      'Send the code or QR link to anyone. They join right away with a random nickname—no sign-up or real names.',
   },
   {
-    title: 'Anonymous Q&A',
-    description: 'Collect honest questions or feedback with live upvoting and no names.',
-    meta: '24 hours · Encrypted',
-    ttl: 1440,
-    e2ee: true,
-    icon: HelpCircle,
+    step: '3',
+    title: 'Chat, poll, Q&A, or doodle',
+    description:
+      'Use self-destructing messages, anonymous Q&A, live polls, or the shared canvas. When it expires or you click Nuke, everything is wiped.',
   },
 ];
 
@@ -235,50 +222,28 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Right column: 1-Click Room Presets */}
+          {/* Right column: Simple 3-step How It Works */}
           <section className="lg:col-span-6 lg:pt-2">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xs font-medium text-[var(--text-muted)]">
-                Quick start presets
-              </h2>
-              <span className="text-xs text-[var(--text-muted)]">
-                Click to launch
-              </span>
-            </div>
+            <h2 className="mb-3 text-xs font-medium text-[var(--text-muted)]">
+              How it works
+            </h2>
 
-            <div className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-sm">
-              {ROOM_PRESETS.map((preset) => {
-                const Icon = preset.icon;
-                return (
-                  <button
-                    key={preset.title}
-                    type="button"
-                    disabled={creating}
-                    onClick={() => createWithOptions(preset.ttl, preset.e2ee)}
-                    className="group flex w-full items-start justify-between gap-4 p-4 text-left transition-colors duration-150 hover:bg-[var(--bg-elevated)]/70 disabled:opacity-50"
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)]/60 text-[var(--text-secondary)]">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-[var(--text-primary)]">
-                            {preset.title}
-                          </span>
-                          <span className="text-xs text-[var(--text-muted)]">
-                            · {preset.meta}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                          {preset.description}
-                        </p>
-                      </div>
-                    </div>
-                    <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />
-                  </button>
-                );
-              })}
+            <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-sm">
+              {HOW_IT_WORKS.map((item) => (
+                <div key={item.step} className="flex items-start gap-4 p-4">
+                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-ground)]/60 text-xs font-medium text-[var(--text-primary)]">
+                    {item.step}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-medium text-[var(--text-primary)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
         </div>

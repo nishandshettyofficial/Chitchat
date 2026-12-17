@@ -42,8 +42,9 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
     }
   }, [strokes]);
 
-  function getPoint(e: React.PointerEvent<HTMLCanvasElement>): [number, number] {
-    const canvas = canvasRef.current!;
+  function getPoint(e: React.PointerEvent<HTMLCanvasElement>): [number, number] | null {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const scaleY = canvas.height / rect.height;
@@ -51,18 +52,20 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
   }
 
   function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
+    const pt = getPoint(e);
+    if (!pt) return;
     drawingRef.current = true;
-    const [x, y] = getPoint(e);
-    currentPointsRef.current = [x, y];
+    currentPointsRef.current = [pt[0], pt[1]];
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLCanvasElement>) {
     if (!drawingRef.current) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
-    if (!ctx) return;
+    const pt = getPoint(e);
+    if (!ctx || !pt) return;
 
-    const [x, y] = getPoint(e);
+    const [x, y] = pt;
     const pts = currentPointsRef.current;
     const prevX = pts[pts.length - 2];
     const prevY = pts[pts.length - 1];

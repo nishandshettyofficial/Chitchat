@@ -215,10 +215,10 @@ export default function RoomPage() {
         <div className="mx-auto flex max-w-5xl items-center gap-6">
           {(
             [
-              { id: 'chat', label: 'Chat', icon: MessageSquare },
-              { id: 'qa', label: 'Q&A', icon: HelpCircle },
-              { id: 'polls', label: 'Polls', icon: BarChart3 },
-              { id: 'doodle', label: 'Doodle', icon: PenTool },
+              { id: 'chat', label: 'Chat', count: room.messages.length, icon: MessageSquare },
+              { id: 'qa', label: 'Q&A', count: room.qaItems.length, icon: HelpCircle },
+              { id: 'polls', label: 'Polls', count: room.polls.length, icon: BarChart3 },
+              { id: 'doodle', label: 'Doodle', count: 0, icon: PenTool },
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -228,7 +228,7 @@ export default function RoomPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-xs font-medium transition-colors duration-150 ${
                   active
                     ? 'border-[var(--accent)] text-[var(--text-primary)]'
                     : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
@@ -236,6 +236,11 @@ export default function RoomPage() {
               >
                 <Icon className="h-3.5 w-3.5" />
                 {tab.label}
+                {tab.count > 0 && (
+                  <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                    {tab.count}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -244,7 +249,7 @@ export default function RoomPage() {
 
       {/* Main workspace with optional Privacy Blur */}
       <main className="relative mx-auto w-full max-w-5xl flex-1">
-        <div className={privacyBlur ? 'pointer-events-none select-none blur-md transition-all' : 'transition-all'}>
+        <div className={privacyBlur ? 'pointer-events-none select-none blur-md transition-[filter] duration-200' : 'transition-[filter] duration-200'}>
           {activeTab === 'chat' && (
             <ChatTab
               messages={room.messages}

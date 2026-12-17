@@ -64,7 +64,7 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
 
   return (
     <div className="flex h-[calc(100vh-140px)] flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-5 sm:px-6">
+      <div className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto px-4 py-2 sm:px-6">
         {sorted.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">
             <p className="text-sm text-[var(--text-secondary)]">No questions or confessions yet.</p>
@@ -78,7 +78,7 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
             return (
               <div
                 key={item.id}
-                className="flex items-start justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+                className="flex items-start justify-between gap-4 py-4"
               >
                 <div className="min-w-0 flex-1">
                   <span className="font-mono text-[11px]" style={{ color: item.authorColor }}>

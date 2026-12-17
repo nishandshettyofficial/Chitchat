@@ -182,7 +182,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
       </form>
 
       {/* Active polls */}
-      <div className="space-y-4">
+      <div className="divide-y divide-[var(--border-subtle)]">
         {polls.length === 0 ? (
           <p className="py-8 text-center text-sm text-[var(--text-muted)]">
             No polls yet. Launch one above or drop a random icebreaker.
@@ -194,7 +194,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
             return (
               <div
                 key={poll.id}
-                className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+                className="space-y-3 py-5 first:pt-2"
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -221,7 +221,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
                         }`}
                       >
                         <div
-                          className="absolute inset-y-0 left-0 bg-[var(--accent-dim)] transition-all duration-300"
+                          className="absolute inset-y-0 left-0 bg-[var(--accent-dim)] transition-[width] duration-300 ease-out"
                           style={{ width: `${pct}%` }}
                         />
                         <div className="relative flex items-center justify-between">

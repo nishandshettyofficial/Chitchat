@@ -128,7 +128,9 @@ export class RoomManager {
 
     const existing = room.participants.get(socketId);
     if (existing) {
-      return { ok: true, room: this.getRoomSnapshot(code)!, participant: existing };
+      const snapshot = this.getRoomSnapshot(code);
+      if (!snapshot) return { ok: false, error: 'Room not found or expired' };
+      return { ok: true, room: snapshot, participant: existing };
     }
 
     const usedNames = new Set(Array.from(room.participants.values()).map((p) => p.codename));
@@ -137,7 +139,9 @@ export class RoomManager {
     const participant: Participant = { id: socketId, codename, color, isHost };
     room.participants.set(socketId, participant);
 
-    return { ok: true, room: this.getRoomSnapshot(code)!, participant };
+    const snapshot = this.getRoomSnapshot(code);
+    if (!snapshot) return { ok: false, error: 'Room not found or expired' };
+    return { ok: true, room: snapshot, participant };
   }
 
   leaveRoom(rawCode: string, socketId: string): { participants: Participant[] } | null {

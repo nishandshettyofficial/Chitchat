@@ -1,20 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Flame, Lock, Shield } from 'lucide-react';
+import { Flame, Lock, Pause, Play, Shield } from 'lucide-react';
 
 type Beat = 0 | 1 | 2 | 3;
 
 export function ChitChatStage() {
   const [beat, setBeat] = useState<Beat>(2);
   const [countdown, setCountdown] = useState(9);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (media.matches) {
       setBeat(2);
+      setPaused(true);
       return;
     }
+    if (paused) return;
 
     let step = 0;
     const sequence: Beat[] = [0, 1, 2, 3];
@@ -27,15 +30,15 @@ export function ChitChatStage() {
     }, 2400);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [paused]);
 
   useEffect(() => {
-    if (beat !== 2) return;
+    if (beat !== 2 || paused) return;
     const timer = setInterval(() => {
       setCountdown((prev) => (prev > 6 ? prev - 1 : prev));
     }, 700);
     return () => clearInterval(timer);
-  }, [beat]);
+  }, [beat, paused]);
 
   return (
     <div
@@ -84,7 +87,7 @@ export function ChitChatStage() {
 
           {/* Focal message 1 */}
           <div
-            className={`flex items-start gap-2.5 transition-all duration-300 ${
+            className={`flex items-start gap-2.5 transition-[transform,opacity] duration-300 ease-out ${
               beat >= 0 ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
             }`}
           >
@@ -104,7 +107,7 @@ export function ChitChatStage() {
 
           {/* Focal message 2: Burn-after-read */}
           <div
-            className={`flex items-start gap-2.5 transition-all duration-300 ${
+            className={`flex items-start gap-2.5 transition-[transform,opacity] duration-300 ease-out ${
               beat === 1 || beat === 2
                 ? 'translate-y-0 opacity-100'
                 : beat === 3
@@ -128,7 +131,7 @@ export function ChitChatStage() {
               </p>
               {beat >= 2 && (
                 <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
-                  <span>🔥</span>
+                  <Flame className="h-3 w-3 text-amber-400" />
                   <span className="font-mono">2</span>
                 </div>
               )}
@@ -157,6 +160,15 @@ export function ChitChatStage() {
         </div>
       </div>
 
+      {/* Keyboard-accessible pause control */}
+      <button
+        type="button"
+        onClick={() => setPaused((prev) => !prev)}
+        aria-label={paused ? 'Play preview' : 'Pause preview'}
+        className="absolute right-3 bottom-3 z-10 inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-ground)]/90 text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+      >
+        {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
+      </button>
     </div>
   );
 }

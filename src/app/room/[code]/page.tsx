@@ -466,11 +466,21 @@ export default function RoomPage() {
               {activeChannel.slug}
             </span>
           </div>
-          {room.e2ee && !e2eeKey && (
-            <span className="font-mono text-[11px] text-amber-300">
-              Missing #k= key in URL
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {room.e2ee && !e2eeKey && (
+              <span className="font-mono text-[11px] text-amber-300">
+                Missing #k= key in URL
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="hidden cursor-pointer bg-transparent p-0 text-xs font-semibold tracking-tight text-[var(--text-muted)] hover:text-[var(--text-primary)] focus:outline-none md:block"
+            >
+              ChitChat
+            </button>
+          </div>
         </div>
 
         <div

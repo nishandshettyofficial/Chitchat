@@ -24,7 +24,7 @@ import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
 import { QaTab } from '@/components/room/QaTab';
 import { SideRays } from '@/components/ui/SideRays';
-import { ThemeToggle, useTheme } from '@/components/ui/ThemeToggle';
+import { useTheme } from '@/components/ui/ThemeToggle';
 import { getSocket } from '@/lib/socket';
 import type { ChatMessage, DoodleStroke, Participant, PollItem, QaItem, RoomSnapshot } from '@/lib/types';
 
@@ -266,7 +266,6 @@ export default function RoomPage() {
             <span className="font-mono text-xs text-[var(--text-muted)]">{remaining}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <button
               type="button"
               onClick={handleCopy}
@@ -467,16 +466,11 @@ export default function RoomPage() {
               {activeChannel.slug}
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            {room.e2ee && !e2eeKey && (
-              <span className="font-mono text-[11px] text-amber-300">
-                Missing #k= key in URL
-              </span>
-            )}
-            <div className="hidden md:block">
-              <ThemeToggle theme={theme} onToggle={toggleTheme} />
-            </div>
-          </div>
+          {room.e2ee && !e2eeKey && (
+            <span className="font-mono text-[11px] text-amber-300">
+              Missing #k= key in URL
+            </span>
+          )}
         </div>
 
         <div

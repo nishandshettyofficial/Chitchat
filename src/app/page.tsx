@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock, Plus } from 'lucide-react';
 import { ChitChatStage } from '@/components/stageshow/ChitChatStage';
 import { SideRays } from '@/components/ui/SideRays';
-import { ThemeToggle, useTheme } from '@/components/ui/ThemeToggle';
+import { useTheme } from '@/components/ui/ThemeToggle';
 import { generateRoomKey } from '@/lib/crypto';
 import { getSocket } from '@/lib/socket';
 import type { RoomTtlMinutes } from '@/lib/types';
@@ -68,10 +68,14 @@ export default function HomePage() {
 
       <header className="relative z-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="ChitChat"
+            className="cursor-pointer bg-transparent p-0 text-[15px] font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
+          >
             ChitChat
-          </span>
-          <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </button>
         </div>
       </header>
 

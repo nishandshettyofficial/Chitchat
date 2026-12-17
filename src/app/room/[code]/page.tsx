@@ -23,6 +23,8 @@ import { ChatTab } from '@/components/room/ChatTab';
 import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
 import { QaTab } from '@/components/room/QaTab';
+import { SideRays } from '@/components/ui/SideRays';
+import { ThemeToggle, useTheme } from '@/components/ui/ThemeToggle';
 import { getSocket } from '@/lib/socket';
 import type { ChatMessage, DoodleStroke, Participant, PollItem, QaItem, RoomSnapshot } from '@/lib/types';
 
@@ -47,6 +49,7 @@ function formatRemaining(ms: number): string {
 export default function RoomPage() {
   const params = useParams<{ code: string }>();
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
   const roomCode = useMemo(() => String(params?.code ?? '').toUpperCase(), [params?.code]);
 
   const [room, setRoom] = useState<RoomSnapshot | null>(null);
@@ -251,9 +254,11 @@ export default function RoomPage() {
   };
 
   return (
-    <div className="mx-auto flex h-screen max-w-7xl flex-col gap-3 p-3 sm:p-4 md:flex-row">
+    <div className="relative mx-auto flex h-screen max-w-7xl flex-col gap-3 p-3 sm:p-4 md:flex-row">
+      {theme === 'dark' && <SideRays intensity={0.4} />}
+
       {/* Mobile Header + Channel Pills */}
-      <div className="flex flex-col gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:hidden">
+      <div className="relative z-10 flex flex-col gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-mono text-sm font-semibold tracking-wider">{room.code}</span>
@@ -261,6 +266,7 @@ export default function RoomPage() {
             <span className="font-mono text-xs text-[var(--text-muted)]">{remaining}</span>
           </div>
           <div className="flex items-center gap-1.5">
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             <button
               type="button"
               onClick={handleCopy}
@@ -307,7 +313,7 @@ export default function RoomPage() {
       </div>
 
       {/* Left Discord Channel Rail (Desktop) */}
-      <aside className="relative hidden w-60 shrink-0 flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:flex">
+      <aside className="relative z-10 hidden w-60 shrink-0 flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-3 backdrop-blur-sm md:flex">
         <div className="space-y-4">
           {/* Room identity header */}
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
@@ -453,7 +459,7 @@ export default function RoomPage() {
       </aside>
 
       {/* Center Intercom Messenger Workspace */}
-      <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
             <Hash className="h-4 w-4 text-[var(--text-muted)]" />
@@ -461,11 +467,16 @@ export default function RoomPage() {
               {activeChannel.slug}
             </span>
           </div>
-          {room.e2ee && !e2eeKey && (
-            <span className="font-mono text-[11px] text-amber-300">
-              Missing #k= key in URL
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {room.e2ee && !e2eeKey && (
+              <span className="font-mono text-[11px] text-amber-300">
+                Missing #k= key in URL
+              </span>
+            )}
+            <div className="hidden md:block">
+              <ThemeToggle theme={theme} onToggle={toggleTheme} />
+            </div>
+          </div>
         </div>
 
         <div
@@ -542,7 +553,7 @@ export default function RoomPage() {
       </main>
 
       {/* Right Discord Online Personas Rail (Large screens) */}
-      <aside className="hidden w-52 shrink-0 flex-col rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 lg:flex">
+      <aside className="relative z-10 hidden w-52 shrink-0 flex-col rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-3 backdrop-blur-sm lg:flex">
         <div className="mb-3 flex items-center justify-between px-1">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Online — {room.participants.length}

@@ -159,7 +159,7 @@ export function ChatTab({
                   <p
                     className={`mt-1 inline-block whitespace-pre-wrap break-words rounded-md px-3.5 py-2 text-left text-sm leading-relaxed ${
                       isMine
-                        ? 'bg-[#111111] text-white'
+                        ? 'bg-[var(--bubble-mine-bg)] text-[var(--bubble-mine-fg)]'
                         : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                     }`}
                   >

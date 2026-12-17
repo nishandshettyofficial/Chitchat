@@ -1,6 +1,23 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="dark"] {
+  --bg-ground: #050507;
+  --bg-surface: #0d0e12;
+  --bg-elevated: #16171d;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #9ca3af;
+  --accent: #ff5600;
+  --accent-dim: rgba(255, 86, 0, 0.16);
+  --danger: #ef4444;
+  --bubble-mine-bg: #f4f4f5;
+  --bubble-mine-fg: #09090b;
+}
+
+[data-theme="light"] {
   --bg-ground: #faf9f6;
   --bg-surface: #ffffff;
   --bg-elevated: #f5f1ec;
@@ -10,8 +27,10 @@
   --text-secondary: #3f3f46;
   --text-muted: #57534e;
   --accent: #ff5600;
-  --accent-dim: rgba(255, 86, 0, 0.12);
+  --accent-dim: rgba(255, 86, 0, 0.11);
   --danger: #dc2626;
+  --bubble-mine-bg: #111111;
+  --bubble-mine-fg: #ffffff;
 }
 
 * {
@@ -22,30 +41,36 @@ html,
 body {
   background-color: var(--bg-ground);
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Light Apple frosted glass for floating overlays */
 .apple-glass {
-  background: rgba(255, 255, 255, 0.76);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: rgba(18, 19, 24, 0.78);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--border-subtle);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="light"] .apple-glass {
+  background: rgba(255, 255, 255, 0.8);
 }
 
 .apple-glass-elevated {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(24px) saturate(170%);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  background: rgba(22, 23, 30, 0.9);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
   border: 1px solid var(--border-strong);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 18px 42px rgba(17, 17, 17, 0.08);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] .apple-glass-elevated {
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.08);
 }
 
 ::selection {
-  background-color: rgba(255, 86, 0, 0.18);
-  color: #111111;
+  background-color: rgba(255, 86, 0, 0.25);
+  color: var(--text-primary);
 }

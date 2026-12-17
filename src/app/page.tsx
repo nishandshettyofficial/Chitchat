@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock, Plus } from 'lucide-react';
 import { ChitChatStage } from '@/components/stageshow/ChitChatStage';
+import { SideRays } from '@/components/ui/SideRays';
+import { ThemeToggle, useTheme } from '@/components/ui/ThemeToggle';
 import { generateRoomKey } from '@/lib/crypto';
 import { getSocket } from '@/lib/socket';
 import type { RoomTtlMinutes } from '@/lib/types';
@@ -16,6 +18,7 @@ const TTL_OPTIONS: { label: string; value: RoomTtlMinutes }[] = [
 
 export default function HomePage() {
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
   const [ttl, setTtl] = useState<RoomTtlMinutes>(60);
   const [e2ee, setE2ee] = useState(true);
   const [joinCode, setJoinCode] = useState('');
@@ -60,19 +63,24 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-ground)]">
-      <header className="border-b border-[var(--border-subtle)]">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--bg-ground)]">
+      {theme === 'dark' && <SideRays />}
+
+      <header className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-ground)]/70 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
             ChitChat
           </span>
-          <span className="text-xs text-[var(--text-muted)]">
-            In-memory · No sign-up
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
+              In-memory · No sign-up
+            </span>
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-12">
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-12">
         <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left column: Refined typography and clean action placement */}
           <section className="space-y-8 lg:col-span-5">

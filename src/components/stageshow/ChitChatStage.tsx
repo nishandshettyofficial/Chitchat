@@ -108,7 +108,7 @@ export function ChitChatStage() {
                 beat >= 0 ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
               }`}
             >
-              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#111111] font-mono text-[10px] font-semibold text-white">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] font-mono text-[10px] font-semibold text-[var(--bg-ground)]">
                 V
               </div>
               <div>
@@ -147,7 +147,7 @@ export function ChitChatStage() {
                     0{countdown}s
                   </span>
                 </div>
-                <p className="mt-1 inline-block rounded bg-[#111111] px-3 py-1.5 text-sm text-white">
+                <p className="mt-1 inline-block rounded bg-[var(--bubble-mine-bg)] px-3 py-1.5 text-sm text-[var(--bubble-mine-fg)]">
                   Pier 4, booth 2. No names.
                 </p>
                 {beat >= 2 && (

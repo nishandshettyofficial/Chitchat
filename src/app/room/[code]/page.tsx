@@ -28,11 +28,11 @@ import type { ChatMessage, DoodleStroke, Participant, PollItem, QaItem, RoomSnap
 
 type TabKey = 'chat' | 'qa' | 'polls' | 'doodle';
 
-const CHANNELS: { id: TabKey; slug: string; label: string; icon: typeof MessageSquare }[] = [
-  { id: 'chat', slug: 'general', label: 'Chat', icon: MessageSquare },
-  { id: 'qa', slug: 'anon-qa', label: 'Q&A', icon: HelpCircle },
-  { id: 'polls', slug: 'live-polls', label: 'Polls', icon: BarChart3 },
-  { id: 'doodle', slug: 'doodle-board', label: 'Doodle', icon: PenTool },
+const CHANNELS: { id: TabKey; num: string; slug: string; icon: typeof MessageSquare }[] = [
+  { id: 'chat', num: '01', slug: 'general', icon: MessageSquare },
+  { id: 'qa', num: '02', slug: 'anon-qa', icon: HelpCircle },
+  { id: 'polls', num: '03', slug: 'live-polls', icon: BarChart3 },
+  { id: 'doodle', num: '04', slug: 'doodle-board', icon: PenTool },
 ];
 
 function formatRemaining(ms: number): string {
@@ -57,6 +57,7 @@ export default function RoomPage() {
   const [typingPeers, setTypingPeers] = useState<Set<string>>(new Set());
   const [closedReason, setClosedReason] = useState<string | null>(null);
   const [remaining, setRemaining] = useState('--:--');
+  const [lifePct, setLifePct] = useState(100);
   const [copied, setCopied] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [confirmNuke, setConfirmNuke] = useState(false);
@@ -70,10 +71,14 @@ export default function RoomPage() {
 
   useEffect(() => {
     if (!room) return;
-    setRemaining(formatRemaining(room.expiresAt - Date.now()));
-    const timer = setInterval(() => {
-      setRemaining(formatRemaining(room.expiresAt - Date.now()));
-    }, 1000);
+    const total = Math.max(1, room.expiresAt - room.createdAt);
+    const tick = () => {
+      const left = Math.max(0, room.expiresAt - Date.now());
+      setRemaining(formatRemaining(left));
+      setLifePct(Math.min(100, Math.max(0, (left / total) * 100)));
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [room]);
 
@@ -216,17 +221,17 @@ export default function RoomPage() {
 
   if (closedReason) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6">
-        <div className="apple-glass-elevated max-w-md space-y-4 rounded-2xl p-6 text-center">
-          <AlertTriangle className="mx-auto h-8 w-8 text-amber-400" />
-          <h1 className="text-lg font-semibold">Room Unavailable</h1>
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-ground)] px-6">
+        <div className="max-w-md space-y-4 border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center">
+          <AlertTriangle className="mx-auto h-7 w-7 text-[var(--accent)]" />
+          <h1 className="text-lg font-medium tracking-tight">Room Unavailable</h1>
           <p className="text-sm text-[var(--text-secondary)]">{closedReason}</p>
           <button
             type="button"
             onClick={() => router.push('/')}
-            className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-black hover:opacity-90"
+            className="rounded bg-[#111111] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
           >
-            Back to Home
+            Back to Dispatch
           </button>
         </div>
       </main>
@@ -235,8 +240,10 @@ export default function RoomPage() {
 
   if (!room || !me) {
     return (
-      <main className="flex min-h-screen items-center justify-center px-6">
-        <p className="font-mono text-sm text-[var(--text-muted)]">Connecting to {roomCode}...</p>
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg-ground)] px-6">
+        <p className="font-mono text-xs tracking-wider text-[var(--text-muted)] uppercase">
+          Connecting to {roomCode}...
+        </p>
       </main>
     );
   }
@@ -251,9 +258,9 @@ export default function RoomPage() {
   };
 
   return (
-    <div className="mx-auto flex h-screen max-w-7xl flex-col gap-3 p-3 sm:p-4 md:flex-row">
-      {/* Mobile Header + Channel Pills */}
-      <div className="flex flex-col gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:hidden">
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[var(--bg-ground)] md:flex-row">
+      {/* Mobile Architectural Header */}
+      <div className="flex flex-col gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-ground)] p-3 md:hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-mono text-sm font-semibold tracking-wider">{room.code}</span>
@@ -264,15 +271,15 @@ export default function RoomPage() {
             <button
               type="button"
               onClick={handleCopy}
-              className="rounded-md border border-[var(--border-subtle)] bg-white/5 px-2 py-1 text-xs text-[var(--text-secondary)]"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono text-[11px]"
             >
-              {copied ? 'Copied' : 'Invite'}
+              {copied ? 'COPIED' : 'INVITE'}
             </button>
             <button
               type="button"
               onClick={() => setPrivacyBlur((prev) => !prev)}
               aria-label="Toggle privacy blur"
-              className="rounded-md border border-[var(--border-subtle)] bg-white/5 p-1.5 text-[var(--text-secondary)]"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5"
             >
               {privacyBlur ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </button>
@@ -280,9 +287,9 @@ export default function RoomPage() {
               <button
                 type="button"
                 onClick={() => (confirmNuke ? socket.emit('nuke_room') : setConfirmNuke(true))}
-                className="rounded-md bg-red-500/20 px-2 py-1 text-xs font-medium text-red-300"
+                className="rounded bg-[var(--danger)] px-2 py-1 font-mono text-[11px] font-medium text-white"
               >
-                {confirmNuke ? 'Confirm' : 'Nuke'}
+                {confirmNuke ? 'CONFIRM' : 'NUKE'}
               </button>
             )}
           </div>
@@ -293,108 +300,117 @@ export default function RoomPage() {
               key={ch.id}
               type="button"
               onClick={() => setActiveTab(ch.id)}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded px-2.5 py-1 font-mono text-xs ${
                 activeTab === ch.id
-                  ? 'bg-white/15 text-[var(--text-primary)]'
+                  ? 'bg-[#111111] text-white'
                   : 'text-[var(--text-muted)]'
               }`}
             >
-              <Hash className="h-3 w-3" />
-              {ch.slug}
+              {ch.num} {ch.slug}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Left Discord Channel Rail (Desktop) */}
-      <aside className="relative hidden w-60 shrink-0 flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:flex">
-        <div className="space-y-4">
-          {/* Room identity header */}
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-            <div>
+      {/* Left Full-Bleed Architectural Rail (Desktop) */}
+      <aside className="relative hidden w-64 shrink-0 flex-col justify-between border-r border-[var(--border-subtle)] bg-[var(--bg-ground)] md:flex">
+        <div>
+          {/* Room Ticket + Lifespan Progress Bar */}
+          <div className="border-b border-[var(--border-subtle)] p-4">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="font-mono text-sm font-semibold tracking-wider text-[var(--text-primary)]">
                   {room.code}
                 </span>
-                {room.e2ee && (
-                  <Lock className="h-3 w-3 text-[var(--accent)]" aria-label="End-to-end encrypted" />
-                )}
+                {room.e2ee && <Lock className="h-3 w-3 text-[var(--accent)]" />}
               </div>
-              <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                Expires in {remaining}
-              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  title="Copy invite link"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowQr((prev) => !prev)}
+                  title="Show QR code"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+                >
+                  <QrCode className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handleCopy}
-                title="Copy invite link"
-                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-              >
-                {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowQr((prev) => !prev)}
-                title="Show QR code"
-                className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-              >
-                <QrCode className="h-3.5 w-3.5" />
-              </button>
+
+            <div className="mt-3 flex items-center justify-between font-mono text-[11px] text-[var(--text-muted)]">
+              <span>TTL</span>
+              <span>{remaining}</span>
+            </div>
+            <div className="mt-1.5 h-0.5 w-full bg-[var(--border-subtle)]">
+              <div
+                className="h-full bg-[var(--accent)] transition-[width] duration-1000 ease-linear"
+                style={{ width: `${lifePct}%` }}
+              />
             </div>
           </div>
 
           {showQr && shareUrl && (
-            <div className="apple-glass-elevated absolute top-16 left-3 z-30 rounded-xl p-3">
-              <div className="rounded-lg bg-white p-2">
+            <div className="apple-glass-elevated absolute top-24 left-4 z-30 rounded p-3">
+              <div className="bg-white p-2">
                 <QRCodeSVG value={shareUrl} size={140} />
               </div>
               <p className="mt-2 text-center font-mono text-[10px] text-[var(--text-muted)]">
-                Scan to join {room.code}
+                SCAN TO JOIN {room.code}
               </p>
             </div>
           )}
 
           {/* Channels */}
-          <div className="space-y-1">
-            <p className="px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="p-3">
+            <p className="mb-2 px-2 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
               Channels
             </p>
-            {CHANNELS.map((ch) => {
-              const active = activeTab === ch.id;
-              const count = counts[ch.id];
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => setActiveTab(ch.id)}
-                  className={`flex w-full items-center justify-between rounded px-2.5 py-2 text-xs font-medium transition-colors duration-150 ${
-                    active
-                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface)]/60 hover:text-[var(--text-primary)]'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Hash className={`h-3.5 w-3.5 ${active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`} />
-                    {ch.slug}
-                  </span>
-                  {count > 0 && (
-                    <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
-                      {count}
+            <div className="space-y-0.5">
+              {CHANNELS.map((ch) => {
+                const active = activeTab === ch.id;
+                const count = counts[ch.id];
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => setActiveTab(ch.id)}
+                    className={`flex w-full items-center justify-between rounded px-2.5 py-2 text-xs font-medium transition-colors duration-150 ${
+                      active
+                        ? 'bg-[var(--bg-surface)] text-[var(--text-primary)]'
+                        : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <span className={`font-mono text-[10px] ${active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>
+                        {ch.num}
+                      </span>
+                      <span>{ch.slug}</span>
                     </span>
-                  )}
-                </button>
-              );
-            })}
+                    {count > 0 && (
+                      <span className="font-mono text-[10px] text-[var(--text-muted)]">
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Discord-style bottom Persona + Privacy Dock */}
-        <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+        {/* Bottom Persona + Guarded Nuke Switch */}
+        <div className="space-y-2 border-t border-[var(--border-subtle)] p-3">
           <div className="flex items-center justify-between rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2">
             <div className="flex min-w-0 items-center gap-2">
               <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                className="h-2 w-2 shrink-0 rounded-full"
                 style={{ backgroundColor: me.color }}
               />
               <div className="min-w-0">
@@ -402,7 +418,7 @@ export default function RoomPage() {
                   {me.codename}
                 </p>
                 <p className="font-mono text-[10px] text-[var(--text-muted)]">
-                  {me.isHost ? 'Host' : 'Anonymous'}
+                  {me.isHost ? 'HOST' : 'GUEST'}
                 </p>
               </div>
             </div>
@@ -410,10 +426,10 @@ export default function RoomPage() {
               type="button"
               onClick={() => setPrivacyBlur((prev) => !prev)}
               title="Toggle Privacy Blur"
-              className={`rounded-lg p-1.5 transition-colors duration-150 ${
+              className={`rounded p-1.5 transition-colors duration-150 ${
                 privacyBlur
                   ? 'bg-[var(--accent-dim)] text-[var(--accent)]'
-                  : 'text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
               }`}
             >
               {privacyBlur ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -426,44 +442,44 @@ export default function RoomPage() {
                 <button
                   type="button"
                   onClick={() => socket.emit('nuke_room')}
-                  className="flex-1 rounded-lg bg-[var(--danger)] py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                  className="flex-1 rounded bg-[var(--danger)] py-1.5 font-mono text-[11px] font-semibold text-white hover:opacity-90"
                 >
-                  Confirm Nuke
+                  CONFIRM NUKE
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmNuke(false)}
-                  className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
-                  Cancel
+                  ESC
                 </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={() => setConfirmNuke(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded border border-red-300 bg-red-50 py-1.5 text-xs font-medium text-red-700 transition-colors duration-150 hover:bg-red-100"
+                className="flex w-full items-center justify-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
               >
-                <Bomb className="h-3.5 w-3.5" />
-                Nuke Room
+                <Bomb className="h-3 w-3" />
+                ARM NUKE
               </button>
             )
           )}
         </div>
       </aside>
 
-      {/* Center Intercom Messenger Workspace */}
-      <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
+      {/* Center Stark-White Workspace */}
+      <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--bg-surface)]">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3">
           <div className="flex items-center gap-2">
-            <Hash className="h-4 w-4 text-[var(--text-muted)]" />
-            <span className="text-sm font-semibold text-[var(--text-primary)]">
+            <Hash className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
               {activeChannel.slug}
             </span>
           </div>
           {room.e2ee && !e2eeKey && (
-            <span className="font-mono text-[11px] text-amber-300">
-              Missing #k= key in URL
+            <span className="font-mono text-[11px] text-[var(--accent)]">
+              MISSING #k= KEY IN URL
             </span>
           )}
         </div>
@@ -529,11 +545,13 @@ export default function RoomPage() {
 
         {privacyBlur && (
           <div className="apple-glass absolute inset-0 z-20 flex flex-col items-center justify-center gap-3">
-            <p className="text-sm font-medium text-[var(--text-primary)]">Privacy Blur Active</p>
+            <p className="font-mono text-xs tracking-wider text-[var(--text-primary)] uppercase">
+              Privacy Shield Active
+            </p>
             <button
               type="button"
               onClick={() => setPrivacyBlur(false)}
-              className="rounded bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded bg-[#111111] px-4 py-2 text-xs font-medium text-white"
             >
               Reveal Room
             </button>
@@ -541,19 +559,19 @@ export default function RoomPage() {
         )}
       </main>
 
-      {/* Right Discord Online Personas Rail (Large screens) */}
-      <aside className="hidden w-52 shrink-0 flex-col rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 lg:flex">
-        <div className="mb-3 flex items-center justify-between px-1">
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+      {/* Right Full-Bleed Online Rail */}
+      <aside className="hidden w-52 shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-ground)] p-4 lg:flex">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase">
             Online — {room.participants.length}
           </span>
           <Users className="h-3.5 w-3.5 text-[var(--text-muted)]" />
         </div>
-        <div className="space-y-1.5 overflow-y-auto">
+        <div className="space-y-1 overflow-y-auto">
           {room.participants.map((p) => (
             <div
               key={p.id}
-              className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs hover:bg-white/[0.04]"
+              className="flex items-center justify-between rounded px-2 py-1.5 text-xs"
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span

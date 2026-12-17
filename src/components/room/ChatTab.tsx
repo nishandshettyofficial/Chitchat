@@ -156,15 +156,25 @@ export function ChatTab({
                     )}
                   </div>
 
-                  <p
-                    className={`mt-1 inline-block whitespace-pre-wrap break-words rounded-md px-3.5 py-2 text-left text-sm leading-relaxed ${
+                  <div
+                    className={`mt-1 inline-block overflow-hidden rounded text-left ${
                       isMine
                         ? 'bg-[#111111] text-white'
                         : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                     }`}
                   >
-                    {text}
-                  </p>
+                    <p className="whitespace-pre-wrap break-words px-3.5 py-2 text-sm leading-relaxed">
+                      {text}
+                    </p>
+                    {burnLeft !== null && msg.burnSeconds && (
+                      <div className="h-0.5 w-full bg-black/15">
+                        <div
+                          className="h-full bg-[var(--accent)] transition-[width] duration-500 ease-linear"
+                          style={{ width: `${Math.min(100, (burnLeft / msg.burnSeconds) * 100)}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
 
                   {/* Reactions row */}
                   <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 ${isMine ? 'justify-end' : ''}`}>

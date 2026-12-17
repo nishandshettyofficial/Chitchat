@@ -66,17 +66,12 @@ export default function HomePage() {
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--bg-ground)]">
       {theme === 'dark' && <SideRays />}
 
-      <header className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-ground)]/70 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <header className="relative z-10">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
           <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
             ChitChat
           </span>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-xs text-[var(--text-muted)] sm:inline">
-              In-memory · No sign-up
-            </span>
-            <ThemeToggle theme={theme} onToggle={toggleTheme} />
-          </div>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
         </div>
       </header>
 

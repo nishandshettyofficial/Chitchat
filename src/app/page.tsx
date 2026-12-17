@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock, Plus } from 'lucide-react';
 import { ChitChatStage } from '@/components/stageshow/ChitChatStage';
-import { PatternWaves } from '@/components/ui/PatternWaves';
 import { generateRoomKey } from '@/lib/crypto';
 import { getSocket } from '@/lib/socket';
 import type { RoomTtlMinutes } from '@/lib/types';
@@ -61,10 +60,8 @@ export default function HomePage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[var(--bg-ground)]">
-      <PatternWaves />
-
-      <header className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-ground)]/80 backdrop-blur-sm">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-ground)]">
+      <header className="border-b border-[var(--border-subtle)]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
             ChitChat
@@ -75,10 +72,10 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-12">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-12">
         <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left column: Refined typography and clean action placement */}
-          <section className="space-y-8 rounded-lg bg-[var(--bg-ground)]/85 p-2 backdrop-blur-[2px] lg:col-span-5">
+          <section className="space-y-8 lg:col-span-5">
             <div className="space-y-3">
               <h1 className="text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)] sm:text-[44px]">
                 Anonymous rooms, zero trace.

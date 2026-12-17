@@ -6,11 +6,6 @@ import { decryptText, encryptText } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
 
 const QUICK_EMOJIS = ['👍', '🔥', '😂', '👀', '❤️'];
-const BURN_OPTIONS: { label: string; seconds?: number }[] = [
-  { label: 'Off', seconds: undefined },
-  { label: '10s', seconds: 10 },
-  { label: '30s', seconds: 30 },
-];
 
 interface ChatTabProps {
   messages: ChatMessage[];
@@ -42,7 +37,11 @@ export function ChatTab({
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
+    function cycleBurn() {
+    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
+  }
+
+  return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -65,7 +64,11 @@ export function ChatTab({
       if (active) setDecryptedMap(next);
     }
     decryptAll();
-    return () => {
+    function cycleBurn() {
+    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
+  }
+
+  return () => {
       active = false;
     };
   }, [messages, e2ee, e2eeKey]);
@@ -98,6 +101,10 @@ export function ChatTab({
     typingTimeoutRef.current = setTimeout(() => onTyping(false), 1800);
   }
 
+  function cycleBurn() {
+    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
+  }
+
   return (
     <div className="flex h-[calc(100vh-140px)] flex-col">
       {/* Message stream */}
@@ -117,7 +124,11 @@ export function ChatTab({
             const burnLeft = msg.expiresAt ? Math.max(0, Math.ceil((msg.expiresAt - now) / 1000)) : null;
             const text = decryptedMap[msg.id] ?? '...';
 
-            return (
+            function cycleBurn() {
+    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
+  }
+
+  return (
               <div key={msg.id} className="group flex items-start gap-3">
                 <div
                   className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold text-black"
@@ -200,25 +211,21 @@ export function ChatTab({
         onSubmit={handleSubmit}
         className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:px-6"
       >
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Burn selector */}
-          <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)] p-1">
-            <Flame className={`ml-1 h-3.5 w-3.5 ${burnSeconds ? 'text-amber-400' : 'text-[var(--text-muted)]'}`} />
-            {BURN_OPTIONS.map((opt) => (
-              <button
-                key={opt.label}
-                type="button"
-                onClick={() => setBurnSeconds(opt.seconds)}
-                className={`rounded px-2 py-0.5 font-mono text-[11px] transition-colors ${
-                  burnSeconds === opt.seconds
-                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+        <div className="flex items-center gap-2">
+          {/* Compact burn-after-read cycle pill */}
+          <button
+            type="button"
+            onClick={cycleBurn}
+            title="Cycle burn-after-read timer"
+            className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-2 font-mono text-xs transition-colors ${
+              burnSeconds
+                ? 'border-amber-500/40 bg-amber-500/10 text-amber-400'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-ground)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+            }`}
+          >
+            <Flame className="h-3.5 w-3.5" />
+            {burnSeconds ? `${burnSeconds}s` : 'Off'}
+          </button>
 
           <input
             type="text"

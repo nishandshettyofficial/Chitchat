@@ -1,0 +1,99 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { RoomManager } from '../room-manager';
+
+describe('RoomManager', () => {
+  let manager: RoomManager;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    manager = new RoomManager();
+  });
+
+  afterEach(() => {
+    manager.disposeAll();
+    vi.useRealTimers();
+  });
+
+  it('creates a room with a 6-character code formatted XXX-XXX', () => {
+    const room = manager.createRoom({ ttlMinutes: 15, e2ee: true });
+    expect(room.code).toMatch(/^[A-Z2-9]{3}-[A-Z2-9]{3}$/);
+    expect(room.e2ee).toBe(true);
+    expect(room.expiresAt - room.createdAt).toBe(15 * 60 * 1000);
+  });
+
+  it('rejects joining an unknown or expired room', () => {
+    const unknown = manager.joinRoom('ZZZ-999', 'sock-1');
+    expect(unknown).toEqual({ ok: false, error: 'Room not found or expired' });
+
+    const created = manager.createRoom({ ttlMinutes: 15, e2ee: false });
+    vi.advanceTimersByTime(15 * 60 * 1000 + 1);
+    const expired = manager.joinRoom(created.code, 'sock-1');
+    expect(expired).toEqual({ ok: false, error: 'Room not found or expired' });
+  });
+
+  it('assigns host to first participant and unique personas to joiners', () => {
+    const created = manager.createRoom({ ttlMinutes: 60, e2ee: false });
+    const first = manager.joinRoom(created.code, 'sock-1');
+    const second = manager.joinRoom(created.code, 'sock-2');
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    if (first.ok && second.ok) {
+      expect(first.participant.isHost).toBe(true);
+      expect(second.participant.isHost).toBe(false);
+      expect(first.participant.codename).not.toBe(second.participant.codename);
+    }
+  });
+
+  it('auto-expires burn-after-read messages after burnSeconds', () => {
+    const onMessageBurned = vi.fn();
+    manager = new RoomManager({ onMessageBurned });
+    const created = manager.createRoom({ ttlMinutes: 15, e2ee: false });
+    manager.joinRoom(created.code, 'sock-1');
+
+    const msg = manager.addMessage(created.code, 'sock-1', {
+      ciphertext: 'secret drop',
+      burnSeconds: 10,
+    });
+    expect(msg).not.toBeNull();
+    expect(manager.getRoomSnapshot(created.code)?.messages).toHaveLength(1);
+
+    vi.advanceTimersByTime(10_000);
+    expect(manager.getRoomSnapshot(created.code)?.messages).toHaveLength(0);
+    expect(onMessageBurned).toHaveBeenCalledWith(created.code, msg!.id);
+  });
+
+  it('allows only host to nuke a room and clears it from RAM', () => {
+    const created = manager.createRoom({ ttlMinutes: 15, e2ee: false });
+    manager.joinRoom(created.code, 'host-sock');
+    manager.joinRoom(created.code, 'guest-sock');
+
+    expect(manager.nukeRoom(created.code, 'guest-sock')).toBe(false);
+    expect(manager.getRoomSnapshot(created.code)).not.toBeNull();
+
+    expect(manager.nukeRoom(created.code, 'host-sock')).toBe(true);
+    expect(manager.getRoomSnapshot(created.code)).toBeNull();
+  });
+
+  it('supports Q&A upvoting and poll voting validation', () => {
+    const created = manager.createRoom({ ttlMinutes: 15, e2ee: false });
+    manager.joinRoom(created.code, 'sock-1');
+    manager.joinRoom(created.code, 'sock-2');
+
+    const qa = manager.addQaItem(created.code, 'sock-1', { ciphertext: 'Favorite city?' });
+    expect(qa).not.toBeNull();
+    const upvoted = manager.toggleQaUpvote(created.code, 'sock-2', qa!.id);
+    expect(upvoted?.upvoterIds).toEqual(['sock-2']);
+    const unvoted = manager.toggleQaUpvote(created.code, 'sock-2', qa!.id);
+    expect(unvoted?.upvoterIds).toEqual([]);
+
+    const poll = manager.createPoll(created.code, 'sock-1', {
+      question: 'Pizza or Tacos?',
+      options: [{ text: 'Pizza' }, { text: 'Tacos' }],
+    });
+    expect(poll).not.toBeNull();
+    expect(manager.votePoll(created.code, 'sock-1', poll!.id, 99)).toBeNull();
+    const voted = manager.votePoll(created.code, 'sock-1', poll!.id, 1);
+    expect(voted?.options[1].voterIds).toEqual(['sock-1']);
+  });
+});

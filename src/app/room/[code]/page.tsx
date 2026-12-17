@@ -253,7 +253,7 @@ export default function RoomPage() {
   return (
     <div className="mx-auto flex h-screen max-w-7xl flex-col gap-3 p-3 sm:p-4 md:flex-row">
       {/* Mobile Header + Channel Pills */}
-      <div className="apple-glass flex flex-col gap-2 rounded-2xl p-3 md:hidden">
+      <div className="flex flex-col gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 md:hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-mono text-sm font-semibold tracking-wider">{room.code}</span>
@@ -307,7 +307,7 @@ export default function RoomPage() {
       </div>
 
       {/* Left Discord Channel Rail (Desktop) */}
-      <aside className="apple-glass relative hidden w-60 shrink-0 flex-col justify-between rounded-2xl p-3 md:flex">
+      <aside className="relative hidden w-60 shrink-0 flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 md:flex">
         <div className="space-y-4">
           {/* Room identity header */}
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
@@ -453,7 +453,7 @@ export default function RoomPage() {
       </aside>
 
       {/* Center Frosted Channel Workspace */}
-      <main className="apple-glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+      <main className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
             <Hash className="h-4 w-4 text-[var(--text-muted)]" />
@@ -542,7 +542,7 @@ export default function RoomPage() {
       </main>
 
       {/* Right Discord Online Personas Rail (Large screens) */}
-      <aside className="apple-glass hidden w-52 shrink-0 flex-col rounded-2xl p-3 lg:flex">
+      <aside className="hidden w-52 shrink-0 flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 lg:flex">
         <div className="mb-3 flex items-center justify-between px-1">
           <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
             Online — {room.participants.length}

@@ -42,7 +42,7 @@ export function ChitChatStage() {
 
   return (
     <div
-      className="apple-glass relative h-[390px] w-full overflow-hidden rounded-2xl select-none"
+      className="relative h-[390px] w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] select-none"
       aria-label="Interactive preview of a ChitChat Discord-style glass room"
     >
       {/* Cropped Discord + Apple Glass window */}
@@ -114,12 +114,12 @@ export function ChitChatStage() {
                 beat >= 0 ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
               }`}
             >
-              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-500/25 font-mono text-[10px] font-semibold text-sky-300">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
                 V
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-sky-300">Velvet Owl</span>
+                  <span className="text-xs font-medium text-[var(--text-secondary)]">Velvet Owl</span>
                   <span className="font-mono text-[10px] text-[var(--text-muted)]">now</span>
                 </div>
                 <p className="mt-0.5 text-sm text-[var(--text-primary)]">
@@ -138,14 +138,14 @@ export function ChitChatStage() {
                   : 'translate-y-2 opacity-0'
               }`}
             >
-              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/25 font-mono text-[10px] font-semibold text-emerald-300">
+              <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-dim)] font-mono text-[10px] font-semibold text-[var(--accent)]">
                 S
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-emerald-300">Shadow Lynx</span>
-                  <span className="inline-flex items-center gap-1 rounded bg-amber-500/15 px-1.5 py-0.5 font-mono text-[10px] text-amber-300">
-                    <Flame className="h-2.5 w-2.5" />
+                  <span className="text-xs font-medium text-[var(--accent)]">Shadow Lynx</span>
+                  <span className="inline-flex items-center gap-1 rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                    <Flame className="h-2.5 w-2.5 text-[var(--accent)]" />
                     0{countdown}s
                   </span>
                 </div>
@@ -154,7 +154,7 @@ export function ChitChatStage() {
                 </p>
                 {beat >= 2 && (
                   <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-white/5 px-2 py-0.5 text-[11px] text-[var(--text-secondary)]">
-                    <Flame className="h-3 w-3 text-amber-400" />
+                    <Flame className="h-3 w-3 text-[var(--accent)]" />
                     <span className="font-mono">2</span>
                   </div>
                 )}

@@ -106,7 +106,7 @@ export function ChatTab({
   }
 
   return (
-    <div className="flex h-[calc(100vh-140px)] flex-col">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       {/* Message stream */}
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
         {messages.length === 0 ? (

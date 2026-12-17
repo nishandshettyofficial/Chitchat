@@ -140,12 +140,12 @@ export default function HomePage() {
               onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
               placeholder="Room code (e.g. X9K-42M)"
               maxLength={10}
-              className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+              className="apple-glass flex-1 rounded-lg px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
             />
             <button
               type="submit"
               aria-label="Join room"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-white/25"
+              className="apple-glass-elevated inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-white/30"
             >
               Join
               <ArrowRight className="h-4 w-4" />

@@ -63,7 +63,7 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
   }
 
   return (
-    <div className="flex h-[calc(100vh-140px)] flex-col">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="flex-1 divide-y divide-[var(--border-subtle)] overflow-y-auto px-4 py-2 sm:px-6">
         {sorted.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center text-center">

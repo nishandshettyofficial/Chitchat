@@ -2,16 +2,47 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { AlertTriangle, BarChart3, HelpCircle, MessageSquare, PenTool } from 'lucide-react';
+import {
+  AlertTriangle,
+  BarChart3,
+  Bomb,
+  Check,
+  Copy,
+  Eye,
+  EyeOff,
+  Hash,
+  HelpCircle,
+  Lock,
+  MessageSquare,
+  PenTool,
+  QrCode,
+  Users,
+} from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { ChatTab } from '@/components/room/ChatTab';
 import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
 import { QaTab } from '@/components/room/QaTab';
-import { RoomHeader } from '@/components/room/RoomHeader';
 import { getSocket } from '@/lib/socket';
 import type { ChatMessage, DoodleStroke, Participant, PollItem, QaItem, RoomSnapshot } from '@/lib/types';
 
 type TabKey = 'chat' | 'qa' | 'polls' | 'doodle';
+
+const CHANNELS: { id: TabKey; slug: string; label: string; icon: typeof MessageSquare }[] = [
+  { id: 'chat', slug: 'general', label: 'Chat', icon: MessageSquare },
+  { id: 'qa', slug: 'anon-qa', label: 'Q&A', icon: HelpCircle },
+  { id: 'polls', slug: 'live-polls', label: 'Polls', icon: BarChart3 },
+  { id: 'doodle', slug: 'doodle-board', label: 'Doodle', icon: PenTool },
+];
+
+function formatRemaining(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return hours > 0 ? `${hours}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+}
 
 export default function RoomPage() {
   const params = useParams<{ code: string }>();
@@ -25,18 +56,30 @@ export default function RoomPage() {
   const [privacyBlur, setPrivacyBlur] = useState(false);
   const [typingPeers, setTypingPeers] = useState<Set<string>>(new Set());
   const [closedReason, setClosedReason] = useState<string | null>(null);
+  const [remaining, setRemaining] = useState('--:--');
+  const [copied, setCopied] = useState(false);
+  const [showQr, setShowQr] = useState(false);
+  const [confirmNuke, setConfirmNuke] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
 
   useEffect(() => {
-    const hash = window.location.hash;
-    const match = hash.match(/k=([^&]+)/);
+    setShareUrl(window.location.href);
+    const match = window.location.hash.match(/k=([^&]+)/);
     setE2eeKey(match ? match[1] : null);
   }, []);
 
   useEffect(() => {
+    if (!room) return;
+    setRemaining(formatRemaining(room.expiresAt - Date.now()));
+    const timer = setInterval(() => {
+      setRemaining(formatRemaining(room.expiresAt - Date.now()));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [room]);
+
+  useEffect(() => {
     function handleVisibility() {
-      if (document.hidden) {
-        setPrivacyBlur(true);
-      }
+      if (document.hidden) setPrivacyBlur(true);
     }
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
@@ -63,8 +106,7 @@ export default function RoomPage() {
       setRoom((prev) => (prev ? { ...prev, participants } : prev));
       setMe((prevMe) => {
         if (!prevMe) return prevMe;
-        const updated = participants.find((p) => p.id === prevMe.id);
-        return updated ?? prevMe;
+        return participants.find((p) => p.id === prevMe.id) ?? prevMe;
       });
     };
 
@@ -162,10 +204,20 @@ export default function RoomPage() {
     };
   }, [roomCode]);
 
+  async function handleCopy() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard blocked
+    }
+  }
+
   if (closedReason) {
     return (
       <main className="flex min-h-screen items-center justify-center px-6">
-        <div className="max-w-md space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 text-center">
+        <div className="apple-glass-elevated max-w-md space-y-4 rounded-2xl p-6 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-amber-400" />
           <h1 className="text-lg font-semibold">Room Unavailable</h1>
           <p className="text-sm text-[var(--text-secondary)]">{closedReason}</p>
@@ -190,66 +242,237 @@ export default function RoomPage() {
   }
 
   const socket = getSocket();
+  const activeChannel = CHANNELS.find((c) => c.id === activeTab) ?? CHANNELS[0];
+  const counts: Record<TabKey, number> = {
+    chat: room.messages.length,
+    qa: room.qaItems.length,
+    polls: room.polls.length,
+    doodle: 0,
+  };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <RoomHeader
-        code={room.code}
-        e2ee={room.e2ee}
-        expiresAt={room.expiresAt}
-        me={me}
-        participantsCount={room.participants.length}
-        privacyBlur={privacyBlur}
-        onToggleBlur={() => setPrivacyBlur((prev) => !prev)}
-        onNuke={() => socket.emit('nuke_room')}
-      />
-
-      {room.e2ee && !e2eeKey && (
-        <div className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-xs text-amber-300">
-          Missing <code className="font-mono">#k=...</code> encryption key in the URL. Ask the host for the full invite link.
-        </div>
-      )}
-
-      {/* Mode tabs */}
-      <nav className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 sm:px-6">
-        <div className="mx-auto flex max-w-5xl items-center gap-6">
-          {(
-            [
-              { id: 'chat', label: 'Chat', count: room.messages.length, icon: MessageSquare },
-              { id: 'qa', label: 'Q&A', count: room.qaItems.length, icon: HelpCircle },
-              { id: 'polls', label: 'Polls', count: room.polls.length, icon: BarChart3 },
-              { id: 'doodle', label: 'Doodle', count: 0, icon: PenTool },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
+    <div className="mx-auto flex h-screen max-w-7xl flex-col gap-3 p-3 sm:p-4 md:flex-row">
+      {/* Mobile Header + Channel Pills */}
+      <div className="apple-glass flex flex-col gap-2 rounded-2xl p-3 md:hidden">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-sm font-semibold tracking-wider">{room.code}</span>
+            {room.e2ee && <Lock className="h-3.5 w-3.5 text-[var(--accent)]" />}
+            <span className="font-mono text-xs text-[var(--text-muted)]">{remaining}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="rounded-md border border-[var(--border-subtle)] bg-white/5 px-2 py-1 text-xs text-[var(--text-secondary)]"
+            >
+              {copied ? 'Copied' : 'Invite'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPrivacyBlur((prev) => !prev)}
+              aria-label="Toggle privacy blur"
+              className="rounded-md border border-[var(--border-subtle)] bg-white/5 p-1.5 text-[var(--text-secondary)]"
+            >
+              {privacyBlur ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            </button>
+            {me.isHost && (
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 border-b-2 py-2.5 text-xs font-medium transition-colors duration-150 ${
-                  active
-                    ? 'border-[var(--accent)] text-[var(--text-primary)]'
-                    : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                }`}
+                onClick={() => (confirmNuke ? socket.emit('nuke_room') : setConfirmNuke(true))}
+                className="rounded-md bg-red-500/20 px-2 py-1 text-xs font-medium text-red-300"
               >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
-                {tab.count > 0 && (
-                  <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                    {tab.count}
-                  </span>
-                )}
+                {confirmNuke ? 'Confirm' : 'Nuke'}
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
-      </nav>
+        <div className="flex gap-1 overflow-x-auto">
+          {CHANNELS.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => setActiveTab(ch.id)}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium ${
+                activeTab === ch.id
+                  ? 'bg-white/15 text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)]'
+              }`}
+            >
+              <Hash className="h-3 w-3" />
+              {ch.slug}
+            </button>
+          ))}
+        </div>
+      </div>
 
-      {/* Main workspace with optional Privacy Blur */}
-      <main className="relative mx-auto w-full max-w-5xl flex-1">
-        <div className={privacyBlur ? 'pointer-events-none select-none blur-md transition-[filter] duration-200' : 'transition-[filter] duration-200'}>
+      {/* Left Discord Channel Rail (Desktop) */}
+      <aside className="apple-glass relative hidden w-60 shrink-0 flex-col justify-between rounded-2xl p-3 md:flex">
+        <div className="space-y-4">
+          {/* Room identity header */}
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-sm font-semibold tracking-wider text-[var(--text-primary)]">
+                  {room.code}
+                </span>
+                {room.e2ee && (
+                  <Lock className="h-3 w-3 text-[var(--accent)]" aria-label="End-to-end encrypted" />
+                )}
+              </div>
+              <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                Expires in {remaining}
+              </span>
+            </div>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleCopy}
+                title="Copy invite link"
+                className="rounded-lg border border-[var(--border-subtle)] bg-white/5 p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowQr((prev) => !prev)}
+                title="Show QR code"
+                className="rounded-lg border border-[var(--border-subtle)] bg-white/5 p-1.5 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+              >
+                <QrCode className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {showQr && shareUrl && (
+            <div className="apple-glass-elevated absolute top-16 left-3 z-30 rounded-xl p-3">
+              <div className="rounded-lg bg-white p-2">
+                <QRCodeSVG value={shareUrl} size={140} />
+              </div>
+              <p className="mt-2 text-center font-mono text-[10px] text-[var(--text-muted)]">
+                Scan to join {room.code}
+              </p>
+            </div>
+          )}
+
+          {/* Channels */}
+          <div className="space-y-1">
+            <p className="px-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              Channels
+            </p>
+            {CHANNELS.map((ch) => {
+              const active = activeTab === ch.id;
+              const count = counts[ch.id];
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  onClick={() => setActiveTab(ch.id)}
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors duration-150 ${
+                    active
+                      ? 'bg-white/12 text-[var(--text-primary)]'
+                      : 'text-[var(--text-secondary)] hover:bg-white/[0.05] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Hash className={`h-3.5 w-3.5 ${active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`} />
+                    {ch.slug}
+                  </span>
+                  {count > 0 && (
+                    <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Discord-style bottom Persona + Privacy Dock */}
+        <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+          <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-black/25 px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: me.color }}
+              />
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                  {me.codename}
+                </p>
+                <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                  {me.isHost ? 'Host' : 'Anonymous'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPrivacyBlur((prev) => !prev)}
+              title="Toggle Privacy Blur"
+              className={`rounded-lg p-1.5 transition-colors duration-150 ${
+                privacyBlur
+                  ? 'bg-[var(--accent-dim)] text-[var(--accent)]'
+                  : 'text-[var(--text-muted)] hover:bg-white/10 hover:text-[var(--text-primary)]'
+              }`}
+            >
+              {privacyBlur ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+
+          {me.isHost && (
+            confirmNuke ? (
+              <div className="flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => socket.emit('nuke_room')}
+                  className="flex-1 rounded-lg bg-[var(--danger)] py-1.5 text-xs font-semibold text-white hover:opacity-90"
+                >
+                  Confirm Nuke
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmNuke(false)}
+                  className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmNuke(true)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-red-500/25 bg-red-500/10 py-1.5 text-xs font-medium text-red-300 transition-colors duration-150 hover:bg-red-500/20"
+              >
+                <Bomb className="h-3.5 w-3.5" />
+                Nuke Room
+              </button>
+            )
+          )}
+        </div>
+      </aside>
+
+      {/* Center Frosted Channel Workspace */}
+      <main className="apple-glass relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
+          <div className="flex items-center gap-2">
+            <Hash className="h-4 w-4 text-[var(--text-muted)]" />
+            <span className="text-sm font-semibold text-[var(--text-primary)]">
+              {activeChannel.slug}
+            </span>
+          </div>
+          {room.e2ee && !e2eeKey && (
+            <span className="font-mono text-[11px] text-amber-300">
+              Missing #k= key in URL
+            </span>
+          )}
+        </div>
+
+        <div
+          className={`flex min-h-0 flex-1 flex-col transition-[filter] duration-200 ${
+            privacyBlur ? 'pointer-events-none select-none blur-md' : ''
+          }`}
+        >
           {activeTab === 'chat' && (
             <ChatTab
               messages={room.messages}
@@ -275,33 +498,37 @@ export default function RoomPage() {
           )}
 
           {activeTab === 'polls' && (
-            <PollsTab
-              polls={room.polls}
-              myId={me.id}
-              e2ee={room.e2ee}
-              e2eeKey={e2eeKey}
-              onCreatePoll={(payload) => socket.emit('poll_create', payload)}
-              onVote={(pollId, optionIndex) => socket.emit('poll_vote', { pollId, optionIndex })}
-            />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <PollsTab
+                polls={room.polls}
+                myId={me.id}
+                e2ee={room.e2ee}
+                e2eeKey={e2eeKey}
+                onCreatePoll={(payload) => socket.emit('poll_create', payload)}
+                onVote={(pollId, optionIndex) => socket.emit('poll_vote', { pollId, optionIndex })}
+              />
+            </div>
           )}
 
           {activeTab === 'doodle' && (
-            <DoodleTab
-              strokes={room.doodles}
-              onStroke={(stroke) => {
-                setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
-                socket.emit('doodle_stroke', stroke);
-              }}
-              onClear={() => {
-                setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
-                socket.emit('doodle_clear');
-              }}
-            />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <DoodleTab
+                strokes={room.doodles}
+                onStroke={(stroke) => {
+                  setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
+                  socket.emit('doodle_stroke', stroke);
+                }}
+                onClear={() => {
+                  setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
+                  socket.emit('doodle_clear');
+                }}
+              />
+            </div>
           )}
         </div>
 
         {privacyBlur && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/40 backdrop-blur-sm">
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/45 backdrop-blur-sm">
             <p className="text-sm font-medium text-[var(--text-primary)]">Privacy Blur Active</p>
             <button
               type="button"
@@ -313,6 +540,38 @@ export default function RoomPage() {
           </div>
         )}
       </main>
+
+      {/* Right Discord Online Personas Rail (Large screens) */}
+      <aside className="apple-glass hidden w-52 shrink-0 flex-col rounded-2xl p-3 lg:flex">
+        <div className="mb-3 flex items-center justify-between px-1">
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            Online — {room.participants.length}
+          </span>
+          <Users className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+        </div>
+        <div className="space-y-1.5 overflow-y-auto">
+          {room.participants.map((p) => (
+            <div
+              key={p.id}
+              className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs hover:bg-white/[0.04]"
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: p.color }}
+                />
+                <span className="truncate text-[var(--text-secondary)]">
+                  {p.codename}
+                  {p.id === me.id ? ' (you)' : ''}
+                </span>
+              </span>
+              {p.isHost && (
+                <span className="font-mono text-[10px] text-[var(--accent)]">HOST</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </aside>
     </div>
   );
 }

@@ -12,10 +12,7 @@ export interface SideRaysProps {
   intensity?: number;
   spread?: number;
   origin?: Origin;
-  tilt?: number;
-  saturation?: number;
-  blend?: number;
-  falloff?: number;
+  mouseInfluence?: number;
   opacity?: number;
   className?: string;
 }
@@ -41,16 +38,13 @@ const originToFlip = (origin: Origin): [number, number] => {
 };
 
 export function SideRays({
-  speed = 2.5,
-  rayColor1 = '#EAB308',
-  rayColor2 = '#96c8ff',
-  intensity = 2,
-  spread = 2,
+  speed = 1.2,
+  rayColor1 = '#f4f6fb',
+  rayColor2 = '#8eb8ff',
+  intensity = 1.35,
+  spread = 1.5,
   origin = 'top-right',
-  tilt = 0,
-  saturation = 1.5,
-  blend = 0.75,
-  falloff = 1.6,
+  mouseInfluence = 0.28,
   opacity = 1.0,
   className = '',
 }: SideRaysProps) {
@@ -65,22 +59,14 @@ export function SideRays({
 
   useEffect(() => {
     if (!containerRef.current) return;
-
     observerRef.current = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.1 }
+      (entries) => setIsVisible(entries[0].isIntersecting),
+      { threshold: 0.05 }
     );
-
     observerRef.current.observe(containerRef.current);
-
     return () => {
-      if (observerRef.current) {
-        observerRef.current.disconnect();
-        observerRef.current = null;
-      }
+      observerRef.current?.disconnect();
+      observerRef.current = null;
     };
   }, []);
 
@@ -94,9 +80,7 @@ export function SideRays({
 
     const initializeWebGL = async () => {
       if (!containerRef.current) return;
-
       await new Promise<void>((resolve) => setTimeout(resolve, 10));
-
       if (!containerRef.current) return;
 
       const renderer = new Renderer({
@@ -124,6 +108,7 @@ void main() {
 
 uniform float iTime;
 uniform vec2 iResolution;
+uniform vec2 iMouse;
 uniform float iSpeed;
 uniform vec3 iRayColor1;
 uniform vec3 iRayColor2;
@@ -131,20 +116,26 @@ uniform float iIntensity;
 uniform float iSpread;
 uniform float iFlipX;
 uniform float iFlipY;
-uniform float iTilt;
-uniform float iSaturation;
-uniform float iBlend;
-uniform float iFalloff;
+uniform float iMouseInfluence;
 uniform float iOpacity;
 
-float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord, float seedA, float seedB, float speed) {
-  vec2 sourceToCoord = coord - raySource;
-  float cosAngle = dot(normalize(sourceToCoord), rayRefDirection);
-  return clamp(
-    (0.45 + 0.15 * sin(cosAngle * seedA + iTime * speed)) +
-    (0.3 + 0.2 * cos(-cosAngle * seedB + iTime * speed)),
-    0.0, 1.0) *
-    clamp((iResolution.x - length(sourceToCoord)) / iResolution.x, 0.5, 1.0);
+float shaft(vec2 origin, vec2 dir, vec2 coord, float width, float freq, float phase, float spd) {
+  vec2 toCoord = coord - origin;
+  float dist = length(toCoord);
+  vec2 nDir = toCoord / max(dist, 0.0001);
+
+  float angle = atan(nDir.y, nDir.x) - atan(dir.y, dir.x);
+  // Wrap angle cleanly
+  angle = mod(angle + 3.14159265, 6.2831853) - 3.14159265;
+
+  float cone = exp(-pow(angle * width, 2.0));
+  float shimmer = 0.65 + 0.35 * sin(angle * freq + iTime * spd + phase);
+  float shimmer2 = 0.7 + 0.3 * cos(angle * (freq * 1.6) - iTime * (spd * 0.7) + phase);
+
+  float normDist = dist / max(iResolution.x, iResolution.y);
+  float falloff = exp(-normDist * 1.35);
+
+  return cone * falloff * shimmer * shimmer2;
 }
 
 void main() {
@@ -152,39 +143,38 @@ void main() {
   if (iFlipX > 0.5) fragCoord.x = iResolution.x - fragCoord.x;
   if (iFlipY > 0.5) fragCoord.y = iResolution.y - fragCoord.y;
 
-  vec2 coord = vec2(fragCoord.x, iResolution.y - fragCoord.y);
-  vec2 rayPos = vec2(iResolution.x * 1.1, -0.5 * iResolution.y);
+  // Top-right corner origin in GL coordinates (y = iResolution.y is top)
+  vec2 rayPos = vec2(iResolution.x * 1.02, iResolution.y * 1.04);
 
-  float tiltRad = iTilt * 3.14159265 / 180.0;
-  float cs = cos(tiltRad);
-  float sn = sin(tiltRad);
-  vec2 rel = coord - rayPos;
-  vec2 tiltedCoord = vec2(rel.x * cs - rel.y * sn, rel.x * sn + rel.y * cs) + rayPos;
+  vec2 baseDir = normalize(vec2(-0.76, -0.65));
+  vec2 mouseCoord = vec2(iMouse.x * iResolution.x, iMouse.y * iResolution.y);
+  if (iFlipX > 0.5) mouseCoord.x = iResolution.x - mouseCoord.x;
+  if (iFlipY > 0.5) mouseCoord.y = iResolution.y - mouseCoord.y;
 
-  float halfSpread = iSpread * 0.275;
-  vec2 rayRefDir1 = normalize(vec2(cos(0.785398 + halfSpread), sin(0.785398 + halfSpread)));
-  vec2 rayRefDir2 = normalize(vec2(cos(0.785398 - halfSpread), sin(0.785398 - halfSpread)));
+  vec2 toMouse = mouseCoord - rayPos;
+  vec2 mouseDir = length(toMouse) > 1.0 ? normalize(toMouse) : baseDir;
+  vec2 dir = normalize(mix(baseDir, mouseDir, iMouseInfluence));
 
-  vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, iSpeed);
-  vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, iSpeed * 0.2);
+  float r1 = shaft(rayPos, dir, fragCoord, 2.2 / iSpread, 11.0, 0.4, iSpeed * 0.7);
+  float r2 = shaft(rayPos, normalize(dir + vec2(0.14, -0.08)), fragCoord, 3.4 / iSpread, 17.0, 2.1, iSpeed * 0.5);
+  float r3 = shaft(rayPos, normalize(dir + vec2(-0.12, 0.1)), fragCoord, 1.8 / iSpread, 7.0, 4.0, iSpeed * 0.9);
 
-  vec4 color = rays1 * (1.0 - iBlend) * 0.9 + rays2 * iBlend * 0.9;
+  // Soft corner glow at the top-right source
+  float cornerDist = length(fragCoord - rayPos) / max(iResolution.y, 1.0);
+  float cornerGlow = exp(-cornerDist * 3.2) * 0.55;
 
-  float distanceToLight = length(fragCoord.xy - vec2(rayPos.x, iResolution.y - rayPos.y)) / iResolution.y;
-  float brightness = iIntensity * 0.4 / pow(max(distanceToLight, 0.001), iFalloff);
-  color.rgb *= brightness;
+  vec3 col = iRayColor1 * (r1 * 0.75 + cornerGlow) + iRayColor2 * (r2 * 0.6 + r3 * 0.35);
+  col *= iIntensity;
 
-  float gray = dot(color.rgb, vec3(0.299, 0.587, 0.114));
-  color.rgb = mix(vec3(gray), color.rgb, iSaturation);
-
-  color.a = max(color.r, max(color.g, color.b)) * iOpacity;
-  gl_FragColor = color;
+  float alpha = clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0) * iOpacity;
+  gl_FragColor = vec4(col, alpha);
 }`;
 
       const [flipX, flipY] = originToFlip(origin);
       const uniforms = {
         iTime: { value: 0 },
         iResolution: { value: [1, 1] as number[] },
+        iMouse: { value: [0.45, 0.45] as number[] },
         iSpeed: { value: speed },
         iRayColor1: { value: hexToRgb(rayColor1) as number[] },
         iRayColor2: { value: hexToRgb(rayColor2) as number[] },
@@ -192,10 +182,7 @@ void main() {
         iSpread: { value: spread },
         iFlipX: { value: flipX },
         iFlipY: { value: flipY },
-        iTilt: { value: tilt },
-        iSaturation: { value: saturation },
-        iBlend: { value: blend },
-        iFalloff: { value: falloff },
+        iMouseInfluence: { value: mouseInfluence },
         iOpacity: { value: opacity },
       };
       uniformsRef.current = uniforms;
@@ -204,6 +191,13 @@ void main() {
       const program = new Program(gl, { vertex: vert, fragment: frag, uniforms });
       const mesh = new Mesh(gl, { geometry, program });
       meshRef.current = mesh;
+
+      const mouse = { x: 0.45, y: 0.45, tx: 0.45, ty: 0.45 };
+
+      const onPointerMove = (e: PointerEvent) => {
+        mouse.tx = e.clientX / Math.max(window.innerWidth, 1);
+        mouse.ty = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
+      };
 
       const updateSize = () => {
         if (!containerRef.current || !renderer) return;
@@ -217,6 +211,9 @@ void main() {
 
       const loop = (t: number) => {
         if (!rendererRef.current || !uniformsRef.current || !meshRef.current) return;
+        mouse.x += (mouse.tx - mouse.x) * 0.06;
+        mouse.y += (mouse.ty - mouse.y) * 0.06;
+        uniforms.iMouse.value = [mouse.x, mouse.y];
         uniforms.iTime.value = t * 0.001;
         try {
           renderer.render({ scene: mesh });
@@ -229,6 +226,7 @@ void main() {
       };
 
       window.addEventListener('resize', updateSize);
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
       updateSize();
       animationIdRef.current = requestAnimationFrame(loop);
 
@@ -238,6 +236,7 @@ void main() {
           animationIdRef.current = null;
         }
         window.removeEventListener('resize', updateSize);
+        window.removeEventListener('pointermove', onPointerMove);
         if (renderer) {
           try {
             const loseCtx = renderer.gl.getExtension('WEBGL_lose_context');
@@ -260,25 +259,7 @@ void main() {
         cleanupFunctionRef.current = null;
       }
     };
-  }, [isVisible, speed, rayColor1, rayColor2, intensity, spread, origin, tilt, saturation, blend, falloff, opacity]);
-
-  useEffect(() => {
-    if (!uniformsRef.current) return;
-    const u = uniformsRef.current;
-    u.iSpeed.value = speed;
-    u.iRayColor1.value = hexToRgb(rayColor1);
-    u.iRayColor2.value = hexToRgb(rayColor2);
-    u.iIntensity.value = intensity;
-    u.iSpread.value = spread;
-    const [flipX, flipY] = originToFlip(origin);
-    u.iFlipX.value = flipX;
-    u.iFlipY.value = flipY;
-    u.iTilt.value = tilt;
-    u.iSaturation.value = saturation;
-    u.iBlend.value = blend;
-    u.iFalloff.value = falloff;
-    u.iOpacity.value = opacity;
-  }, [speed, rayColor1, rayColor2, intensity, spread, origin, tilt, saturation, blend, falloff, opacity]);
+  }, [isVisible, speed, rayColor1, rayColor2, intensity, spread, origin, mouseInfluence, opacity]);
 
   return (
     <div

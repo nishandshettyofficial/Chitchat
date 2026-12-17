@@ -38,13 +38,13 @@ const originToFlip = (origin: Origin): [number, number] => {
 };
 
 export function SideRays({
-  speed = 0.9,
-  rayColor1 = '#e8ecf4',
+  speed = 1.2,
+  rayColor1 = '#f4f6fb',
   rayColor2 = '#8eb8ff',
-  intensity = 0.52,
-  spread = 1.4,
+  intensity = 0.85,
+  spread = 1.5,
   origin = 'top-right',
-  mouseInfluence = 0.1,
+  mouseInfluence = 0.28,
   opacity = 1.0,
   className = '',
 }: SideRaysProps) {
@@ -155,15 +155,15 @@ void main() {
   vec2 mouseDir = length(toMouse) > 1.0 ? normalize(toMouse) : baseDir;
   vec2 dir = normalize(mix(baseDir, mouseDir, iMouseInfluence));
 
-  float r1 = shaft(rayPos, dir, fragCoord, 2.4 / iSpread, 9.0, 0.4, iSpeed * 0.65);
-  float r2 = shaft(rayPos, normalize(dir + vec2(0.16, -0.09)), fragCoord, 3.6 / iSpread, 14.0, 2.1, iSpeed * 0.45);
-  float r3 = shaft(rayPos, normalize(dir + vec2(-0.14, 0.11)), fragCoord, 2.0 / iSpread, 6.0, 4.0, iSpeed * 0.8);
+  float r1 = shaft(rayPos, dir, fragCoord, 2.2 / iSpread, 11.0, 0.4, iSpeed * 0.7);
+  float r2 = shaft(rayPos, normalize(dir + vec2(0.14, -0.08)), fragCoord, 3.4 / iSpread, 17.0, 2.1, iSpeed * 0.5);
+  float r3 = shaft(rayPos, normalize(dir + vec2(-0.12, 0.1)), fragCoord, 1.8 / iSpread, 7.0, 4.0, iSpeed * 0.9);
 
-  // Soft corner glow at the top-right source (never blown-out white)
+  // Soft corner glow at the top-right source
   float cornerDist = length(fragCoord - rayPos) / max(iResolution.y, 1.0);
-  float cornerGlow = exp(-cornerDist * 3.8) * 0.24;
+  float cornerGlow = exp(-cornerDist * 3.2) * 0.32;
 
-  vec3 col = iRayColor1 * (r1 * 0.62 + cornerGlow) + iRayColor2 * (r2 * 0.42 + r3 * 0.28);
+  vec3 col = iRayColor1 * (r1 * 0.75 + cornerGlow) + iRayColor2 * (r2 * 0.6 + r3 * 0.35);
   col *= iIntensity;
 
   float alpha = clamp(max(col.r, max(col.g, col.b)), 0.0, 1.0) * iOpacity;

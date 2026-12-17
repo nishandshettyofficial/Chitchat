@@ -60,111 +60,121 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-6 py-12">
-      <header className="mb-14 flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
-        <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-          ChitChat
-        </span>
-        <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-          No sign-up · RAM-only
-        </span>
+    <div className="flex min-h-screen flex-col bg-[var(--bg-ground)]">
+      <header className="border-b border-[var(--border-subtle)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <span className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
+            ChitChat
+          </span>
+          <span className="text-xs text-[var(--text-muted)]">
+            In-memory · No sign-up
+          </span>
+        </div>
       </header>
 
-      <div className="grid items-center gap-12 lg:grid-cols-12">
-        {/* Left column: Intercom editorial + crisp 4px controls */}
-        <section className="space-y-7 lg:col-span-5">
-          <div className="space-y-3">
-            <h1 className="text-4xl font-medium leading-[1.05] tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
-              Anonymous rooms. Zero trace.
-            </h1>
-            <p className="text-base text-[var(--text-secondary)]">
-              Create a code, share the link, and chat without names.
-            </p>
-          </div>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-12">
+        <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Left column: Refined typography and clean action placement */}
+          <section className="space-y-8 lg:col-span-5">
+            <div className="space-y-3">
+              <h1 className="text-4xl font-medium leading-[1.08] tracking-[-0.025em] text-[var(--text-primary)] sm:text-[44px]">
+                Anonymous rooms, zero trace.
+              </h1>
+              <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                Spin up a private room code, share the link, and talk freely without names or history.
+              </p>
+            </div>
 
-          <div className="space-y-3">
-            <button
-              type="button"
-              onClick={handleCreateRoom}
-              disabled={creating}
-              className="flex w-full items-center justify-center gap-2 rounded bg-[var(--accent)] px-4 py-3 text-sm font-semibold text-white transition-transform duration-150 hover:scale-[1.01] disabled:opacity-50"
-            >
-              <Plus className="h-4 w-4" />
-              {creating ? 'Creating...' : 'Create Room'}
-            </button>
+            <div className="space-y-6">
+              {/* Primary Create action + inline options */}
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={handleCreateRoom}
+                  disabled={creating}
+                  className="flex w-full items-center justify-center gap-2 rounded bg-[var(--accent)] px-4 py-3 text-sm font-medium text-white transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+                >
+                  <Plus className="h-4 w-4" />
+                  {creating ? 'Creating room...' : 'Create a room'}
+                </button>
 
-            <div className="flex items-center justify-between px-0.5 text-xs text-[var(--text-muted)]">
-              <div className="flex items-center gap-1">
-                {TTL_OPTIONS.map((opt) => (
+                <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                  <div className="flex items-center gap-1">
+                    <span className="mr-1 text-[var(--text-muted)]">Expires:</span>
+                    {TTL_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setTtl(opt.value)}
+                        className={`rounded px-2 py-0.5 font-mono transition-colors duration-150 ${
+                          ttl === opt.value
+                            ? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                            : 'hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
                   <button
-                    key={opt.value}
                     type="button"
-                    onClick={() => setTtl(opt.value)}
-                    className={`rounded px-2 py-1 font-mono transition-colors duration-150 ${
-                      ttl === opt.value
-                        ? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-                        : 'hover:text-[var(--text-primary)]'
+                    onClick={() => setE2ee((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 rounded px-2 py-0.5 transition-colors duration-150 ${
+                      e2ee
+                        ? 'bg-[var(--accent-dim)] font-medium text-[var(--accent)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                     }`}
                   >
-                    {opt.label}
+                    <Lock className="h-3 w-3" />
+                    {e2ee ? 'Encrypted' : 'Standard'}
                   </button>
-                ))}
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setE2ee((prev) => !prev)}
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 font-mono transition-colors duration-150 ${
-                  e2ee
-                    ? 'bg-[var(--accent-dim)] font-medium text-[var(--accent)]'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Lock className="h-3 w-3" />
-                E2EE {e2ee ? 'On' : 'Off'}
-              </button>
+              {/* Join existing room */}
+              <form onSubmit={handleJoinRoom} className="space-y-2 border-t border-[var(--border-subtle)] pt-5">
+                <label
+                  htmlFor="join-code-input"
+                  className="block text-xs font-medium text-[var(--text-secondary)]"
+                >
+                  Have a room code?
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="join-code-input"
+                    type="text"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    placeholder="X9K-42M"
+                    maxLength={10}
+                    className="flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Join room"
+                    className="inline-flex items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)]"
+                  >
+                    Join
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </form>
+
+              {error && (
+                <p className="text-xs text-[var(--danger)]" role="alert">
+                  {error}
+                </p>
+              )}
             </div>
-          </div>
+          </section>
 
-          <div className="flex items-center gap-3">
-            <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-              or join
-            </span>
-            <div className="h-px flex-1 bg-[var(--border-subtle)]" />
-          </div>
-
-          <form onSubmit={handleJoinRoom} className="flex gap-2">
-            <input
-              type="text"
-              value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-              placeholder="Room code (e.g. X9K-42M)"
-              maxLength={10}
-              className="flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
-            />
-            <button
-              type="submit"
-              aria-label="Join room"
-              className="inline-flex items-center gap-1.5 rounded border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)]"
-            >
-              Join
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-
-          {error && (
-            <p className="text-xs text-[var(--danger)]" role="alert">
-              {error}
-            </p>
-          )}
-        </section>
-
-        {/* Right column: Stageshow Intercom Messenger preview */}
-        <section className="lg:col-span-7">
-          <ChitChatStage />
-        </section>
-      </div>
-    </main>
+          {/* Right column: Cleanly framed product preview */}
+          <section className="lg:col-span-7">
+            <ChitChatStage />
+          </section>
+        </div>
+      </main>
+    </div>
   );
 }

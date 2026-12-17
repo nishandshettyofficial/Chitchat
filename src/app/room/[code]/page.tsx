@@ -255,7 +255,7 @@ export default function RoomPage() {
 
   return (
     <div className="relative mx-auto flex h-screen max-w-7xl flex-col gap-3 p-3 sm:p-4 md:flex-row">
-      {theme === 'dark' && <SideRays intensity={0.4} />}
+      {theme === 'dark' && <SideRays opacity={0.45} />}
 
       {/* Mobile Header + Channel Pills */}
       <div className="relative z-10 flex flex-col gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:hidden">

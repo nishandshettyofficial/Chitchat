@@ -1,197 +1,292 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
+import { Renderer, Program, Triangle, Mesh } from 'ogl';
 
-interface SideRaysProps {
-  raysColor1?: [number, number, number];
-  raysColor2?: [number, number, number];
+export type Origin = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
+
+export interface SideRaysProps {
   speed?: number;
+  rayColor1?: string;
+  rayColor2?: string;
   intensity?: number;
-  mouseInfluence?: number;
+  spread?: number;
+  origin?: Origin;
+  tilt?: number;
+  saturation?: number;
+  blend?: number;
+  falloff?: number;
+  opacity?: number;
+  className?: string;
 }
 
-const VERTEX_SHADER = `
-  attribute vec2 a_position;
-  varying vec2 vUv;
-  void main() {
-    vUv = a_position * 0.5 + 0.5;
-    gl_Position = vec4(a_position, 0.0, 1.0);
+const hexToRgb = (hex: string): [number, number, number] => {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return m
+    ? [parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255]
+    : [1, 1, 1];
+};
+
+const originToFlip = (origin: Origin): [number, number] => {
+  switch (origin) {
+    case 'top-left':
+      return [1, 0];
+    case 'bottom-right':
+      return [0, 1];
+    case 'bottom-left':
+      return [1, 1];
+    default:
+      return [0, 0];
   }
-`;
-
-const FRAGMENT_SHADER = `
-  precision highp float;
-  varying vec2 vUv;
-
-  uniform vec2 u_resolution;
-  uniform float u_time;
-  uniform vec2 u_mouse;
-  uniform vec3 u_color1;
-  uniform vec3 u_color2;
-  uniform float u_intensity;
-  uniform float u_mouseInfluence;
-
-  float rayBeam(vec2 origin, vec2 dir, vec2 uv, float freq, float phase, float speed, float spread) {
-    vec2 toUv = uv - origin;
-    float dist = length(toUv);
-    vec2 normToUv = toUv / max(dist, 0.0001);
-
-    float angle = atan(normToUv.y, normToUv.x) - atan(dir.y, dir.x);
-    float envelope = exp(-abs(angle) * spread);
-
-    // Smooth continuous volumetric ray bands (no spotty noise)
-    float waveA = 0.5 + 0.5 * sin(angle * freq + u_time * speed + phase);
-    float waveB = 0.5 + 0.5 * sin(angle * (freq * 1.73) - u_time * (speed * 0.65) + phase * 1.4);
-    float streak = pow(0.6 * waveA + 0.4 * waveB, 1.8);
-
-    float falloff = exp(-dist * 0.85);
-    return envelope * falloff * streak;
-  }
-
-  void main() {
-    vec2 aspect = vec2(u_resolution.x / max(u_resolution.y, 1.0), 1.0);
-    vec2 uv = vUv * aspect;
-
-    // Top-right origin cascading diagonally across pure black
-    vec2 origin = vec2(1.04 * aspect.x, 1.06);
-    vec2 baseDir = normalize(vec2(-0.76, -0.65));
-    vec2 mouseDir = normalize((u_mouse * aspect) - origin);
-    vec2 dir = normalize(mix(baseDir, mouseDir, u_mouseInfluence));
-
-    float r1 = rayBeam(origin, dir, uv, 14.0, 0.2, 0.65, 2.0);
-    float r2 = rayBeam(origin, normalize(dir + vec2(0.06, -0.04)), uv, 24.0, 1.7, 0.48, 2.7);
-    float r3 = rayBeam(origin, normalize(dir + vec2(-0.05, 0.05)), uv, 9.0, 3.1, 0.82, 1.55);
-
-    // Smooth corner bloom
-    float cornerDist = length(uv - origin);
-    float bloom = exp(-cornerDist * 1.45) * 0.55;
-
-    vec3 col = u_color1 * (r1 * 0.72 + r3 * 0.45 + bloom) + u_color2 * (r2 * 0.55);
-    col *= u_intensity;
-
-    gl_FragColor = vec4(col, 1.0);
-  }
-`;
+};
 
 export function SideRays({
-  raysColor1 = [1.0, 0.99, 0.96],
-  raysColor2 = [0.85, 0.86, 0.9],
-  speed = 0.9,
-  intensity = 0.72,
-  mouseInfluence = 0.14,
+  speed = 2.5,
+  rayColor1 = '#EAB308',
+  rayColor2 = '#96c8ff',
+  intensity = 2,
+  spread = 2,
+  origin = 'top-right',
+  tilt = 0,
+  saturation = 1.5,
+  blend = 0.75,
+  falloff = 1.6,
+  opacity = 1.0,
+  className = '',
 }: SideRaysProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const uniformsRef = useRef<Record<string, { value: number | number[] }> | null>(null);
+  const rendererRef = useRef<Renderer | null>(null);
+  const animationIdRef = useRef<number | null>(null);
+  const meshRef = useRef<Mesh | null>(null);
+  const cleanupFunctionRef = useRef<(() => void) | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: true });
-    if (!gl) return;
+    if (!containerRef.current) return;
 
-    const compile = (type: number, source: string) => {
-      const shader = gl.createShader(type);
-      if (!shader) return null;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        gl.deleteShader(shader);
-        return null;
-      }
-      return shader;
-    };
-
-    const vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER);
-    const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vs || !fs) return;
-
-    const program = gl.createProgram();
-    if (!program) return;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-
-    gl.useProgram(program);
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.1 }
     );
 
-    const posLoc = gl.getAttribLocation(program, 'a_position');
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-    const uRes = gl.getUniformLocation(program, 'u_resolution');
-    const uTime = gl.getUniformLocation(program, 'u_time');
-    const uMouse = gl.getUniformLocation(program, 'u_mouse');
-    const uColor1 = gl.getUniformLocation(program, 'u_color1');
-    const uColor2 = gl.getUniformLocation(program, 'u_color2');
-    const uIntensity = gl.getUniformLocation(program, 'u_intensity');
-    const uMouseInf = gl.getUniformLocation(program, 'u_mouseInfluence');
-
-    const mouse = { x: 0.45, y: 0.45, tx: 0.45, ty: 0.45 };
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let rafId = 0;
-    const start = performance.now();
-
-    function resize() {
-      if (!canvas || !gl) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    }
-
-    function onPointerMove(e: PointerEvent) {
-      mouse.tx = e.clientX / Math.max(window.innerWidth, 1);
-      mouse.ty = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
-    }
-
-    function render(now: number) {
-      if (!gl || !canvas) return;
-      mouse.x += (mouse.tx - mouse.x) * 0.05;
-      mouse.y += (mouse.ty - mouse.y) * 0.05;
-
-      const elapsed = ((now - start) / 1000) * speed;
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, elapsed);
-      gl.uniform2f(uMouse, mouse.x, mouse.y);
-      gl.uniform3f(uColor1, raysColor1[0], raysColor1[1], raysColor1[2]);
-      gl.uniform3f(uColor2, raysColor2[0], raysColor2[1], raysColor2[2]);
-      gl.uniform1f(uIntensity, intensity);
-      gl.uniform1f(uMouseInf, mouseInfluence);
-
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(render);
-      }
-    }
-
-    resize();
-    window.addEventListener('resize', resize);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    rafId = requestAnimationFrame(render);
+    observerRef.current.observe(containerRef.current);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('pointermove', onPointerMove);
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
+      }
     };
-  }, [raysColor1, raysColor2, speed, intensity, mouseInfluence]);
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible || !containerRef.current) return;
+
+    if (cleanupFunctionRef.current) {
+      cleanupFunctionRef.current();
+      cleanupFunctionRef.current = null;
+    }
+
+    const initializeWebGL = async () => {
+      if (!containerRef.current) return;
+
+      await new Promise<void>((resolve) => setTimeout(resolve, 10));
+
+      if (!containerRef.current) return;
+
+      const renderer = new Renderer({
+        dpr: Math.min(window.devicePixelRatio, 2),
+        alpha: true,
+      });
+      rendererRef.current = renderer;
+
+      const gl = renderer.gl;
+      gl.canvas.style.width = '100%';
+      gl.canvas.style.height = '100%';
+
+      while (containerRef.current.firstChild) {
+        containerRef.current.removeChild(containerRef.current.firstChild);
+      }
+      containerRef.current.appendChild(gl.canvas);
+
+      const vert = `
+attribute vec2 position;
+void main() {
+  gl_Position = vec4(position, 0.0, 1.0);
+}`;
+
+      const frag = `precision highp float;
+
+uniform float iTime;
+uniform vec2 iResolution;
+uniform float iSpeed;
+uniform vec3 iRayColor1;
+uniform vec3 iRayColor2;
+uniform float iIntensity;
+uniform float iSpread;
+uniform float iFlipX;
+uniform float iFlipY;
+uniform float iTilt;
+uniform float iSaturation;
+uniform float iBlend;
+uniform float iFalloff;
+uniform float iOpacity;
+
+float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord, float seedA, float seedB, float speed) {
+  vec2 sourceToCoord = coord - raySource;
+  float cosAngle = dot(normalize(sourceToCoord), rayRefDirection);
+  return clamp(
+    (0.45 + 0.15 * sin(cosAngle * seedA + iTime * speed)) +
+    (0.3 + 0.2 * cos(-cosAngle * seedB + iTime * speed)),
+    0.0, 1.0) *
+    clamp((iResolution.x - length(sourceToCoord)) / iResolution.x, 0.5, 1.0);
+}
+
+void main() {
+  vec2 fragCoord = gl_FragCoord.xy;
+  if (iFlipX > 0.5) fragCoord.x = iResolution.x - fragCoord.x;
+  if (iFlipY > 0.5) fragCoord.y = iResolution.y - fragCoord.y;
+
+  vec2 coord = vec2(fragCoord.x, iResolution.y - fragCoord.y);
+  vec2 rayPos = vec2(iResolution.x * 1.1, -0.5 * iResolution.y);
+
+  float tiltRad = iTilt * 3.14159265 / 180.0;
+  float cs = cos(tiltRad);
+  float sn = sin(tiltRad);
+  vec2 rel = coord - rayPos;
+  vec2 tiltedCoord = vec2(rel.x * cs - rel.y * sn, rel.x * sn + rel.y * cs) + rayPos;
+
+  float halfSpread = iSpread * 0.275;
+  vec2 rayRefDir1 = normalize(vec2(cos(0.785398 + halfSpread), sin(0.785398 + halfSpread)));
+  vec2 rayRefDir2 = normalize(vec2(cos(0.785398 - halfSpread), sin(0.785398 - halfSpread)));
+
+  vec4 rays1 = vec4(iRayColor1, 1.0) * rayStrength(rayPos, rayRefDir1, tiltedCoord, 36.2214, 21.11349, iSpeed);
+  vec4 rays2 = vec4(iRayColor2, 1.0) * rayStrength(rayPos, rayRefDir2, tiltedCoord, 22.3991, 18.0234, iSpeed * 0.2);
+
+  vec4 color = rays1 * (1.0 - iBlend) * 0.9 + rays2 * iBlend * 0.9;
+
+  float distanceToLight = length(fragCoord.xy - vec2(rayPos.x, iResolution.y - rayPos.y)) / iResolution.y;
+  float brightness = iIntensity * 0.4 / pow(max(distanceToLight, 0.001), iFalloff);
+  color.rgb *= brightness;
+
+  float gray = dot(color.rgb, vec3(0.299, 0.587, 0.114));
+  color.rgb = mix(vec3(gray), color.rgb, iSaturation);
+
+  color.a = max(color.r, max(color.g, color.b)) * iOpacity;
+  gl_FragColor = color;
+}`;
+
+      const [flipX, flipY] = originToFlip(origin);
+      const uniforms = {
+        iTime: { value: 0 },
+        iResolution: { value: [1, 1] as number[] },
+        iSpeed: { value: speed },
+        iRayColor1: { value: hexToRgb(rayColor1) as number[] },
+        iRayColor2: { value: hexToRgb(rayColor2) as number[] },
+        iIntensity: { value: intensity },
+        iSpread: { value: spread },
+        iFlipX: { value: flipX },
+        iFlipY: { value: flipY },
+        iTilt: { value: tilt },
+        iSaturation: { value: saturation },
+        iBlend: { value: blend },
+        iFalloff: { value: falloff },
+        iOpacity: { value: opacity },
+      };
+      uniformsRef.current = uniforms;
+
+      const geometry = new Triangle(gl);
+      const program = new Program(gl, { vertex: vert, fragment: frag, uniforms });
+      const mesh = new Mesh(gl, { geometry, program });
+      meshRef.current = mesh;
+
+      const updateSize = () => {
+        if (!containerRef.current || !renderer) return;
+        renderer.dpr = Math.min(window.devicePixelRatio, 2);
+        const { clientWidth: w, clientHeight: h } = containerRef.current;
+        renderer.setSize(w, h);
+        uniforms.iResolution.value = [w * renderer.dpr, h * renderer.dpr];
+      };
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const loop = (t: number) => {
+        if (!rendererRef.current || !uniformsRef.current || !meshRef.current) return;
+        uniforms.iTime.value = t * 0.001;
+        try {
+          renderer.render({ scene: mesh });
+          if (!reducedMotion) {
+            animationIdRef.current = requestAnimationFrame(loop);
+          }
+        } catch {
+          return;
+        }
+      };
+
+      window.addEventListener('resize', updateSize);
+      updateSize();
+      animationIdRef.current = requestAnimationFrame(loop);
+
+      cleanupFunctionRef.current = () => {
+        if (animationIdRef.current) {
+          cancelAnimationFrame(animationIdRef.current);
+          animationIdRef.current = null;
+        }
+        window.removeEventListener('resize', updateSize);
+        if (renderer) {
+          try {
+            const loseCtx = renderer.gl.getExtension('WEBGL_lose_context');
+            if (loseCtx) loseCtx.loseContext();
+            const canvas = renderer.gl.canvas;
+            if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+          } catch {}
+        }
+        rendererRef.current = null;
+        uniformsRef.current = null;
+        meshRef.current = null;
+      };
+    };
+
+    initializeWebGL();
+
+    return () => {
+      if (cleanupFunctionRef.current) {
+        cleanupFunctionRef.current();
+        cleanupFunctionRef.current = null;
+      }
+    };
+  }, [isVisible, speed, rayColor1, rayColor2, intensity, spread, origin, tilt, saturation, blend, falloff, opacity]);
+
+  useEffect(() => {
+    if (!uniformsRef.current) return;
+    const u = uniformsRef.current;
+    u.iSpeed.value = speed;
+    u.iRayColor1.value = hexToRgb(rayColor1);
+    u.iRayColor2.value = hexToRgb(rayColor2);
+    u.iIntensity.value = intensity;
+    u.iSpread.value = spread;
+    const [flipX, flipY] = originToFlip(origin);
+    u.iFlipX.value = flipX;
+    u.iFlipY.value = flipY;
+    u.iTilt.value = tilt;
+    u.iSaturation.value = saturation;
+    u.iBlend.value = blend;
+    u.iFalloff.value = falloff;
+    u.iOpacity.value = opacity;
+  }, [speed, rayColor1, rayColor2, intensity, spread, origin, tilt, saturation, blend, falloff, opacity]);
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
+      ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0"
+      className={`pointer-events-none fixed inset-0 z-0 h-full w-full overflow-hidden ${className}`.trim()}
     />
   );
 }
+
+export default SideRays;

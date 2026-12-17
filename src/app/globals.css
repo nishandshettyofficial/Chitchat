@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ground: #0b0c0e;
+  --bg-surface: #121417;
+  --bg-elevated: #191c21;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #f4f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --accent: #10b981;
+  --accent-dim: rgba(16, 185, 129, 0.14);
+  --danger: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-ground);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(16, 185, 129, 0.28);
+  color: #f4f4f6;
+}

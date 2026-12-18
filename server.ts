@@ -137,6 +137,14 @@ app.prepare().then(() => {
       }
     });
 
+    socket.on('qa_answer', (payload: { qaId: string; ciphertext: string; iv?: string }) => {
+      if (!activeRoomCode || !payload?.qaId || !payload?.ciphertext) return;
+      const updated = roomManager.answerQaItem(activeRoomCode, socket.id, payload);
+      if (updated) {
+        io.to(activeRoomCode).emit('qa_updated', updated);
+      }
+    });
+
     socket.on(
       'poll_create',
       (payload: { question: string; questionIv?: string; options: { text: string; iv?: string }[] }) => {
@@ -168,6 +176,14 @@ app.prepare().then(() => {
       if (!activeRoomCode) return;
       if (roomManager.clearDoodles(activeRoomCode, socket.id)) {
         io.to(activeRoomCode).emit('doodle_cleared');
+      }
+    });
+
+    socket.on('doodle_undo', () => {
+      if (!activeRoomCode) return;
+      const doodles = roomManager.undoDoodleStroke(activeRoomCode, socket.id);
+      if (doodles) {
+        io.to(activeRoomCode).emit('doodle_replaced', { doodles });
       }
     });
 

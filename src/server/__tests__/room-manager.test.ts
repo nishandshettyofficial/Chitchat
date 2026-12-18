@@ -87,6 +87,23 @@ describe('RoomManager', () => {
     const unvoted = manager.toggleQaUpvote(created.code, 'sock-2', qa!.id);
     expect(unvoted?.upvoterIds).toEqual([]);
 
+    const answered = manager.answerQaItem(created.code, 'sock-2', {
+      qaId: qa!.id,
+      ciphertext: 'Tokyo!',
+    });
+    expect(answered?.answers).toHaveLength(1);
+    expect(answered?.answers[0].ciphertext).toBe('Tokyo!');
+
+    manager.addDoodleStroke(created.code, 'sock-1', {
+      id: 's1',
+      points: [0, 0, 10, 10],
+      color: '#f8fafc',
+      width: 4,
+    });
+    expect(manager.getRoomSnapshot(created.code)?.doodles).toHaveLength(1);
+    const afterUndo = manager.undoDoodleStroke(created.code, 'sock-1');
+    expect(afterUndo).toHaveLength(0);
+
     const poll = manager.createPoll(created.code, 'sock-1', {
       question: 'Pizza or Tacos?',
       options: [{ text: 'Pizza' }, { text: 'Tacos' }],

@@ -421,8 +421,8 @@ export function ChatTab({
               disabled={e2ee && !e2eeKey}
               placeholder={
                 e2ee && !e2eeKey
-                  ? 'Cannot send without #k= encryption key in URL'
-                  : 'Write an anonymous message...'
+                  ? 'Cannot send without encryption key'
+                  : 'Write a message...'
               }
               maxLength={4000}
               className="min-w-[120px] flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-50"

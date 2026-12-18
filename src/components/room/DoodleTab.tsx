@@ -1,21 +1,29 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Download, Eraser, PenTool, Trash2, Undo2 } from 'lucide-react';
 import type { DoodleStroke } from '@/lib/types';
 
-const PALETTE = ['#71717a', '#f4f4f5', '#111111', '#10b981', '#ef4444'];
+const PALETTE = ['#f8fafc', '#0f172a', '#ef4444', '#f59e0b', '#38bdf8', '#a855f7'];
+
+const SIZES: { label: string; value: number }[] = [
+  { label: 'Thin', value: 2 },
+  { label: 'Med', value: 5 },
+  { label: 'Bold', value: 9 },
+];
 
 interface DoodleTabProps {
   strokes: DoodleStroke[];
   onStroke: (stroke: DoodleStroke) => void;
+  onUndo: () => void;
   onClear: () => void;
 }
 
-export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
+export function DoodleTab({ strokes, onStroke, onUndo, onClear }: DoodleTabProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [color, setColor] = useState(PALETTE[0]);
-  const [width, setWidth] = useState(3);
+  const [width, setWidth] = useState(SIZES[1].value);
+  const [isEraser, setIsEraser] = useState(false);
   const drawingRef = useRef(false);
   const currentPointsRef = useRef<number[]>([]);
 
@@ -31,6 +39,8 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
 
     for (const stroke of strokes) {
       if (stroke.points.length < 4) continue;
+      ctx.save();
+      ctx.globalCompositeOperation = stroke.isEraser ? 'destination-out' : 'source-over';
       ctx.strokeStyle = stroke.color;
       ctx.lineWidth = stroke.width;
       ctx.beginPath();
@@ -39,6 +49,7 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
         ctx.lineTo(stroke.points[i], stroke.points[i + 1]);
       }
       ctx.stroke();
+      ctx.restore();
     }
   }, [strokes]);
 
@@ -70,14 +81,17 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
     const prevX = pts[pts.length - 2];
     const prevY = pts[pts.length - 1];
 
+    ctx.save();
+    ctx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
     ctx.strokeStyle = color;
-    ctx.lineWidth = width;
+    ctx.lineWidth = isEraser ? width * 2.5 : width;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
     ctx.moveTo(prevX, prevY);
     ctx.lineTo(x, y);
     ctx.stroke();
+    ctx.restore();
 
     pts.push(x, y);
   }
@@ -91,64 +105,141 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
         id: crypto.randomUUID(),
         points: pts,
         color,
-        width,
+        width: isEraser ? width * 2.5 : width,
+        isEraser,
       });
     }
     currentPointsRef.current = [];
   }
 
+  function handleSavePng() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const url = canvas.toDataURL('image/png');
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `chitchat-doodle-${Date.now()}.png`;
+    link.click();
+  }
+
   return (
-    <div className="space-y-3 px-4 py-5 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          {PALETTE.map((swatch) => (
+    <div className="flex h-full min-h-0 flex-1 flex-col gap-3 px-4 py-4 sm:px-6">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Pen / Eraser toggle */}
+          <div className="flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
             <button
-              key={swatch}
               type="button"
-              onClick={() => setColor(swatch)}
-              aria-label={`Color ${swatch}`}
-              className={`h-6 w-6 rounded-full border-2 transition-transform ${
-                color === swatch ? 'scale-110 border-[var(--text-primary)] ring-2 ring-[var(--border-strong)]' : 'border-transparent'
+              onClick={() => setIsEraser(false)}
+              aria-label="Pen tool"
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                !isEraser
+                  ? 'bg-[var(--text-primary)] text-[var(--bg-ground)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
-              style={{ backgroundColor: swatch }}
-            />
-          ))}
-          <div className="ml-2 flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
-            {[2, 4, 7].map((w) => (
+            >
+              <PenTool className="h-3 w-3" />
+              Pen
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEraser(true)}
+              aria-label="Eraser tool"
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+                isEraser
+                  ? 'bg-[var(--text-primary)] text-[var(--bg-ground)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Eraser className="h-3 w-3" />
+              Eraser
+            </button>
+          </div>
+
+          {/* Color swatches */}
+          <div className="flex items-center gap-1.5 px-1">
+            {PALETTE.map((swatch) => (
               <button
-                key={w}
+                key={swatch}
                 type="button"
-                onClick={() => setWidth(w)}
-                className={`rounded px-2 py-0.5 text-[11px] ${
-                  width === w ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]' : 'text-[var(--text-muted)]'
+                onClick={() => {
+                  setColor(swatch);
+                  setIsEraser(false);
+                }}
+                aria-label={`Color ${swatch}`}
+                className={`h-6 w-6 rounded-full border transition-transform ${
+                  !isEraser && color === swatch
+                    ? 'scale-110 border-[var(--text-primary)] ring-2 ring-[var(--border-strong)]'
+                    : 'border-[var(--border-subtle)]'
+                }`}
+                style={{ backgroundColor: swatch }}
+              />
+            ))}
+          </div>
+
+          {/* Stroke width */}
+          <div className="flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1">
+            {SIZES.map((s) => (
+              <button
+                key={s.value}
+                type="button"
+                onClick={() => setWidth(s.value)}
+                className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
+                  width === s.value
+                    ? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
                 }`}
               >
-                {w}px
+                {s.label}
               </button>
             ))}
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onClear}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          Clear Canvas
-        </button>
+        {/* Actions */}
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onUndo}
+            disabled={strokes.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+            Undo
+          </button>
+          <button
+            type="button"
+            onClick={handleSavePng}
+            disabled={strokes.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Save
+          </button>
+          <button
+            type="button"
+            onClick={onClear}
+            disabled={strokes.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-40"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Clear
+          </button>
+        </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      {/* Canvas */}
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80">
         <canvas
           ref={canvasRef}
-          width={960}
-          height={520}
+          width={1200}
+          height={720}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerUp}
-          className="h-[420px] w-full touch-none cursor-crosshair"
+          className="h-full w-full touch-none cursor-crosshair"
         />
       </div>
     </div>

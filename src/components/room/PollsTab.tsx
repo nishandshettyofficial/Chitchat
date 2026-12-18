@@ -1,28 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Dices, Plus } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import { decryptText, encryptText } from '@/lib/crypto';
 import type { PollItem } from '@/lib/types';
-
-const ICEBREAKERS: { question: string; options: string[] }[] = [
-  {
-    question: 'Would you rather lose all your saved photos or all your contacts?',
-    options: ['Lose all photos', 'Lose all contacts'],
-  },
-  {
-    question: 'Best late-night food run?',
-    options: ['Tacos', 'Ramen', 'Pizza', 'Fries & shake'],
-  },
-  {
-    question: 'If you had to vanish for a year with zero devices, would you?',
-    options: ['Yes, in a heartbeat', 'No way'],
-  },
-  {
-    question: 'Hot take: Voice notes over 30 seconds should be...',
-    options: ['Illegal', '1.5x speed mandatory', 'Totally fine'],
-  },
-];
 
 interface PollsTabProps {
   polls: PollItem[];
@@ -39,8 +20,7 @@ interface PollsTabProps {
 
 export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: PollsTabProps) {
   const [question, setQuestion] = useState('');
-  const [opt1, setOpt1] = useState('');
-  const [opt2, setOpt2] = useState('');
+  const [options, setOptions] = useState(['', '']);
   const [decrypted, setDecrypted] = useState<
     Record<string, { question: string; options: string[] }>
   >({});
@@ -57,7 +37,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
           };
         } else if (!e2eeKey) {
           next[poll.id] = {
-            question: '[Encrypted poll — missing #k= key]',
+            question: '[Encrypted poll]',
             options: poll.options.map(() => '[Encrypted]'),
           };
         } else {
@@ -85,161 +65,174 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
     };
   }, [polls, e2ee, e2eeKey]);
 
-  async function publishPoll(q: string, opts: string[]) {
-    if (e2ee && !e2eeKey) return;
-    if (e2ee && e2eeKey) {
-      const encQ = await encryptText(q, e2eeKey);
-      const encOpts = await Promise.all(
-        opts.map(async (text) => {
-          const res = await encryptText(text, e2eeKey);
-          return { text: res.ciphertext, iv: res.iv };
-        })
-      );
-      onCreatePoll({ question: encQ.ciphertext, questionIv: encQ.iv, options: encOpts });
-    } else {
-      onCreatePoll({ question: q, options: opts.map((text) => ({ text })) });
+  const validOptions = options.map((o) => o.trim()).filter(Boolean);
+  const canSubmit = Boolean(question.trim()) && validOptions.length >= 2 && !(e2ee && !e2eeKey);
+
+  function updateOption(idx: number, val: string) {
+    setOptions((prev) => prev.map((item, i) => (i === idx ? val : item)));
+  }
+
+  function addOption() {
+    if (options.length < 5) {
+      setOptions((prev) => [...prev, '']);
+    }
+  }
+
+  function removeOption(idx: number) {
+    if (options.length > 2) {
+      setOptions((prev) => prev.filter((_, i) => i !== idx));
     }
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const q = question.trim();
-    const o1 = opt1.trim();
-    const o2 = opt2.trim();
-    if (!q || !o1 || !o2) return;
-    setQuestion('');
-    setOpt1('');
-    setOpt2('');
-    await publishPoll(q, [o1, o2]);
-  }
+    if (!q || validOptions.length < 2 || (e2ee && !e2eeKey)) return;
 
-  async function handleDropIcebreaker() {
-    const pick = ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)];
-    await publishPoll(pick.question, pick.options);
+    setQuestion('');
+    setOptions(['', '']);
+
+    if (e2ee && e2eeKey) {
+      const encQ = await encryptText(q, e2eeKey);
+      const encOpts = await Promise.all(
+        validOptions.map(async (text) => {
+          const res = await encryptText(text, e2eeKey);
+          return { text: res.ciphertext, iv: res.iv };
+        })
+      );
+      onCreatePoll({ question: encQ.ciphertext, questionIv: encQ.iv, options: encOpts });
+    } else {
+      onCreatePoll({ question: q, options: validOptions.map((text) => ({ text })) });
+    }
   }
 
   return (
-    <div className="space-y-6 px-4 py-5 sm:px-6">
-      {/* Create poll + Icebreaker bar */}
-      <form
-        onSubmit={handleSubmit}
-        className="liquid-glass space-y-3 rounded-2xl p-4"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-medium text-[var(--text-secondary)]">
-            Create a live poll
-          </span>
-          <button
-            type="button"
-            onClick={handleDropIcebreaker}
-            disabled={e2ee && !e2eeKey}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent)] disabled:opacity-40"
-          >
-            <Dices className="h-3.5 w-3.5 text-[var(--accent)]" />
-            Drop Icebreaker
-          </button>
-        </div>
-
-        <input
-          type="text"
-          value={question}
-          onChange={(e) => setQuestion(e.target.value)}
-          disabled={e2ee && !e2eeKey}
-          placeholder="Ask a poll question..."
-          maxLength={300}
-          className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-        />
-
-        <div className="grid gap-2 sm:grid-cols-2">
-          <input
-            type="text"
-            value={opt1}
-            onChange={(e) => setOpt1(e.target.value)}
-            disabled={e2ee && !e2eeKey}
-            placeholder="Option 1"
-            maxLength={120}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-          />
-          <input
-            type="text"
-            value={opt2}
-            onChange={(e) => setOpt2(e.target.value)}
-            disabled={e2ee && !e2eeKey}
-            placeholder="Option 2"
-            maxLength={120}
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={!question.trim() || !opt1.trim() || !opt2.trim() || (e2ee && !e2eeKey)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-ground)] hover:opacity-90 disabled:opacity-40"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Launch Poll
-        </button>
-      </form>
-
-      {/* Active polls */}
-      <div className="divide-y divide-[var(--border-subtle)]">
-        {polls.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[var(--text-muted)]">
-            No polls yet. Launch one above or drop a random icebreaker.
-          </p>
-        ) : (
-          polls.map((poll) => {
-            const totalVotes = poll.options.reduce((sum, opt) => sum + opt.voterIds.length, 0);
-            const dec = decrypted[poll.id];
-            return (
-              <div
-                key={poll.id}
-                className="space-y-3 py-5 first:pt-2"
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6">
+      <div className="mx-auto w-full max-w-2xl space-y-6">
+        {/* Create Poll Form */}
+        <form onSubmit={handleSubmit} className="liquid-glass space-y-3 rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[var(--text-secondary)]">New poll</span>
+            {options.length < 5 && (
+              <button
+                type="button"
+                onClick={addOption}
+                className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
               >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                    {dec?.question ?? '...'}
-                  </h3>
-                  <span className="text-[11px] text-[var(--text-muted)]">
-                    {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
-                  </span>
-                </div>
+                <Plus className="h-3.5 w-3.5" />
+                Add option
+              </button>
+            )}
+          </div>
 
-                <div className="space-y-2">
-                  {poll.options.map((opt, idx) => {
-                    const voted = opt.voterIds.includes(myId);
-                    const pct = totalVotes > 0 ? Math.round((opt.voterIds.length / totalVotes) * 100) : 0;
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => onVote(poll.id, idx)}
-                        className={`relative w-full overflow-hidden rounded-lg border px-3 py-2 text-left text-xs transition-colors ${
-                          voted
-                            ? 'border-[var(--accent)] bg-[var(--bg-elevated)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-ground)] hover:border-[var(--border-strong)]'
-                        }`}
-                      >
-                        <div
-                          className="absolute inset-y-0 left-0 bg-[var(--accent-dim)] transition-[width] duration-300 ease-out"
-                          style={{ width: `${pct}%` }}
-                        />
-                        <div className="relative flex items-center justify-between">
-                          <span className="font-medium text-[var(--text-primary)]">
-                            {dec?.options[idx] ?? '...'}
-                          </span>
-                          <span className="text-[11px] text-[var(--text-secondary)]">
-                            {pct}%
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+          <input
+            type="text"
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            disabled={e2ee && !e2eeKey}
+            placeholder="Ask a question..."
+            maxLength={300}
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+          />
+
+          <div className="space-y-2">
+            {options.map((opt, idx) => (
+              <div key={idx} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={opt}
+                  onChange={(e) => updateOption(idx, e.target.value)}
+                  disabled={e2ee && !e2eeKey}
+                  placeholder={`Option ${idx + 1}`}
+                  maxLength={120}
+                  className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+                />
+                {options.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => removeOption(idx)}
+                    aria-label={`Remove option ${idx + 1}`}
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
-            );
-          })
-        )}
+            ))}
+          </div>
+
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Create Poll
+          </button>
+        </form>
+
+        {/* Active Polls */}
+        <div className="divide-y divide-[var(--border-subtle)]">
+          {polls.length === 0 ? (
+            <div className="py-10 text-center">
+              <p className="text-sm font-medium text-[var(--text-primary)]">No polls yet</p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Create a poll above to gather votes in real time.
+              </p>
+            </div>
+          ) : (
+            polls.map((poll) => {
+              const totalVotes = poll.options.reduce((sum, opt) => sum + opt.voterIds.length, 0);
+              const dec = decrypted[poll.id];
+              return (
+                <div key={poll.id} className="space-y-3 py-5 first:pt-2">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                      {dec?.question ?? '...'}
+                    </h3>
+                    <span className="shrink-0 text-xs tabular-nums text-[var(--text-muted)]">
+                      {totalVotes} {totalVotes === 1 ? 'vote' : 'votes'}
+                    </span>
+                  </div>
+
+                  <div className="space-y-2">
+                    {poll.options.map((opt, idx) => {
+                      const voted = opt.voterIds.includes(myId);
+                      const pct =
+                        totalVotes > 0 ? Math.round((opt.voterIds.length / totalVotes) * 100) : 0;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => onVote(poll.id, idx)}
+                          className={`relative w-full overflow-hidden rounded-xl border px-3.5 py-2.5 text-left text-xs transition-colors ${
+                            voted
+                              ? 'border-[var(--text-primary)] bg-[var(--bg-elevated)]'
+                              : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <div
+                            className="absolute inset-y-0 left-0 bg-[var(--accent-dim)] transition-[width] duration-300 ease-out"
+                            style={{ width: `${pct}%` }}
+                          />
+                          <div className="relative flex items-center justify-between gap-3">
+                            <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                              {voted && <Check className="h-3.5 w-3.5 shrink-0" />}
+                              {dec?.options[idx] ?? '...'}
+                            </span>
+                            <span className="tabular-nums text-[11px] text-[var(--text-secondary)]">
+                              {opt.voterIds.length} ({pct}%)
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
       </div>
     </div>
   );

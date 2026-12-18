@@ -219,6 +219,10 @@ export default function RoomPage() {
       setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
     };
 
+    const onDoodleReplaced = ({ doodles }: { doodles: DoodleStroke[] }) => {
+      setRoom((prev) => (prev ? { ...prev, doodles } : prev));
+    };
+
     const onRoomNuked = () => {
       setConfirmNuke(false);
       setIsBurning(true);
@@ -246,6 +250,7 @@ export default function RoomPage() {
     socket.on('poll_updated', onPollUpdated);
     socket.on('doodle_stroke', onDoodleStroke);
     socket.on('doodle_cleared', onDoodleCleared);
+    socket.on('doodle_replaced', onDoodleReplaced);
     socket.on('room_nuked', onRoomNuked);
     socket.on('room_expired', onRoomExpired);
 
@@ -261,6 +266,7 @@ export default function RoomPage() {
       socket.off('poll_updated', onPollUpdated);
       socket.off('doodle_stroke', onDoodleStroke);
       socket.off('doodle_cleared', onDoodleCleared);
+      socket.off('doodle_replaced', onDoodleReplaced);
       socket.off('room_nuked', onRoomNuked);
       socket.off('room_expired', onRoomExpired);
     };
@@ -608,36 +614,39 @@ export default function RoomPage() {
                 e2eeKey={e2eeKey}
                 onAdd={(payload) => socket.emit('qa_add', payload)}
                 onUpvote={(qaId) => socket.emit('qa_upvote', { qaId })}
+                onAnswer={(qaId, payload) => socket.emit('qa_answer', { qaId, ...payload })}
               />
             )}
 
             {activeTab === 'polls' && (
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <PollsTab
-                  polls={room.polls}
-                  myId={me.id}
-                  e2ee={room.e2ee}
-                  e2eeKey={e2eeKey}
-                  onCreatePoll={(payload) => socket.emit('poll_create', payload)}
-                  onVote={(pollId, optionIndex) => socket.emit('poll_vote', { pollId, optionIndex })}
-                />
-              </div>
+              <PollsTab
+                polls={room.polls}
+                myId={me.id}
+                e2ee={room.e2ee}
+                e2eeKey={e2eeKey}
+                onCreatePoll={(payload) => socket.emit('poll_create', payload)}
+                onVote={(pollId, optionIndex) => socket.emit('poll_vote', { pollId, optionIndex })}
+              />
             )}
 
             {activeTab === 'doodle' && (
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <DoodleTab
-                  strokes={room.doodles}
-                  onStroke={(stroke) => {
-                    setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
-                    socket.emit('doodle_stroke', stroke);
-                  }}
-                  onClear={() => {
-                    setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
-                    socket.emit('doodle_clear');
-                  }}
-                />
-              </div>
+              <DoodleTab
+                strokes={room.doodles}
+                onStroke={(stroke) => {
+                  setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
+                  socket.emit('doodle_stroke', stroke);
+                }}
+                onUndo={() => {
+                  setRoom((prev) =>
+                    prev ? { ...prev, doodles: prev.doodles.slice(0, -1) } : prev
+                  );
+                  socket.emit('doodle_undo');
+                }}
+                onClear={() => {
+                  setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
+                  socket.emit('doodle_clear');
+                }}
+              />
             )}
           </div>
 

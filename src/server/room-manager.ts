@@ -4,6 +4,7 @@ import type {
   DoodleStroke,
   Participant,
   PollItem,
+  QaAnswer,
   QaItem,
   RoomInfo,
   RoomSnapshot,
@@ -278,13 +279,44 @@ export class RoomManager {
     const item: QaItem = {
       id: crypto.randomUUID(),
       authorCodename: author.codename,
+      authorAvatar: author.avatar,
       authorColor: author.color,
       ciphertext: text,
       iv: payload.iv,
       createdAt: Date.now(),
       upvoterIds: [],
+      answers: [],
     };
     room.qaItems.push(item);
+    return item;
+  }
+
+  answerQaItem(
+    rawCode: string,
+    socketId: string,
+    payload: { qaId: string; ciphertext: string; iv?: string }
+  ): QaItem | null {
+    const code = this.normalizeCode(rawCode);
+    const room = this.rooms.get(code);
+    const author = room?.participants.get(socketId);
+    if (!room || !author) return null;
+
+    const item = room.qaItems.find((q) => q.id === payload.qaId);
+    if (!item) return null;
+
+    const text = payload.ciphertext.trim();
+    if (!text || text.length > MAX_TEXT_LENGTH) return null;
+
+    const answer: QaAnswer = {
+      id: crypto.randomUUID(),
+      authorCodename: author.codename,
+      authorAvatar: author.avatar,
+      authorColor: author.color,
+      ciphertext: text,
+      iv: payload.iv,
+      createdAt: Date.now(),
+    };
+    item.answers.push(answer);
     return item;
   }
 
@@ -370,6 +402,16 @@ export class RoomManager {
     if (!room || !room.participants.has(socketId)) return false;
     room.doodles = [];
     return true;
+  }
+
+  undoDoodleStroke(rawCode: string, socketId: string): DoodleStroke[] | null {
+    const code = this.normalizeCode(rawCode);
+    const room = this.rooms.get(code);
+    if (!room || !room.participants.has(socketId)) return null;
+    if (room.doodles.length > 0) {
+      room.doodles.pop();
+    }
+    return room.doodles;
   }
 
   disposeAll(): void {

@@ -22,14 +22,26 @@ export interface ChatMessage {
   reactions: Record<string, string[]>;
 }
 
+export interface QaAnswer {
+  id: string;
+  authorCodename: string;
+  authorAvatar: string;
+  authorColor: string;
+  ciphertext: string;
+  iv?: string;
+  createdAt: number;
+}
+
 export interface QaItem {
   id: string;
   authorCodename: string;
+  authorAvatar: string;
   authorColor: string;
   ciphertext: string;
   iv?: string;
   createdAt: number;
   upvoterIds: string[];
+  answers: QaAnswer[];
 }
 
 export interface PollOption {
@@ -52,6 +64,7 @@ export interface DoodleStroke {
   points: number[];
   color: string;
   width: number;
+  isEraser?: boolean;
 }
 
 export interface RoomInfo {

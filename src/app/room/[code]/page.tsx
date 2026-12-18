@@ -688,9 +688,9 @@ export default function RoomPage() {
           aria-modal="true"
           aria-labelledby="burn-dialog-title"
         >
-          <div className="reflective-card w-full max-w-sm space-y-5 rounded-2xl p-6 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#ff5a1f]/40 bg-[#ff5a1f]/15">
-              <LiveFire size={32} />
+          <div className="liquid-glass w-full max-w-sm space-y-5 rounded-2xl p-6 text-center shadow-2xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]">
+              <LiveFire size={30} />
             </div>
 
             <div className="space-y-1.5">
@@ -713,7 +713,7 @@ export default function RoomPage() {
               <button
                 type="button"
                 onClick={() => socket.emit('nuke_room')}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#ff5a1f] py-2.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--text-primary)] py-2.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"
               >
                 <LiveFire size={16} />
                 Burn Room

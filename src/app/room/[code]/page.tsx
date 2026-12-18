@@ -68,6 +68,7 @@ export default function RoomPage() {
   const [readyToJoin, setReadyToJoin] = useState(false);
   const [draftAvatar, setDraftAvatar] = useState<AvatarId>('fox');
   const [draftName, setDraftName] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
 
   useEffect(() => {
     setShareUrl(window.location.href);
@@ -80,8 +81,10 @@ export default function RoomPage() {
         if (raw) {
           const parsed = JSON.parse(raw) as { codename?: string; avatar?: AvatarId };
           if (parsed.avatar) setDraftAvatar(parsed.avatar);
-          if (parsed.codename) setDraftName(parsed.codename);
-          setReadyToJoin(true);
+          if (parsed.codename?.trim()) {
+            setDraftName(parsed.codename.trim());
+            setReadyToJoin(true);
+          }
         }
       } catch {
         // Ignore storage errors
@@ -224,10 +227,16 @@ export default function RoomPage() {
 
   function handleEnterRoom(e: React.FormEvent) {
     e.preventDefault();
+    const trimmed = draftName.trim();
+    if (!trimmed) {
+      setNameError('Enter a name or emoji to continue');
+      return;
+    }
+    setNameError(null);
     try {
       sessionStorage.setItem(
         `chitchat-profile-${roomCode}`,
-        JSON.stringify({ codename: draftName.trim(), avatar: draftAvatar })
+        JSON.stringify({ codename: trimmed, avatar: draftAvatar })
       );
     } catch {
       // Ignore storage errors
@@ -318,21 +327,32 @@ export default function RoomPage() {
                   Room {roomCode}
                 </p>
                 <h1 className="truncate text-lg font-semibold text-[var(--text-primary)]">
-                  {draftName.trim() || 'Random alias'}
+                  {draftName.trim() || 'Enter your name'}
                 </h1>
               </div>
             </div>
 
-            <IdentityPicker
-              avatar={draftAvatar}
-              name={draftName}
-              onChangeAvatar={setDraftAvatar}
-              onChangeName={setDraftName}
-            />
+            <div className="space-y-2">
+              <IdentityPicker
+                avatar={draftAvatar}
+                name={draftName}
+                onChangeAvatar={setDraftAvatar}
+                onChangeName={(val) => {
+                  setDraftName(val);
+                  if (nameError && val.trim()) setNameError(null);
+                }}
+              />
+              {nameError && (
+                <p className="text-xs text-[var(--danger)]" role="alert">
+                  {nameError}
+                </p>
+              )}
+            </div>
 
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"
+              disabled={!draftName.trim()}
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
             >
               <span>Enter Room</span>
               <ArrowRight className="h-4 w-4" />

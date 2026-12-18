@@ -140,8 +140,9 @@ export function IdentityPicker({
           type="text"
           value={name}
           onChange={(e) => onChangeName(e.target.value)}
-          placeholder="Your name or emoji (optional)"
+          placeholder="Enter your name or emoji"
           maxLength={24}
+          required
           aria-label="Your display name or emoji"
           className="min-w-0 flex-1 bg-transparent py-1 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
         />

@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight, KeyRound, Lock } from 'lucide-react';
 import { CardNav } from '@/components/ui/CardNav';
 import { InfoFlashcards } from '@/components/ui/InfoFlashcards';
 import { SideRays } from '@/components/ui/SideRays';
@@ -22,54 +22,15 @@ export default function HomePage() {
   const { theme, toggleTheme } = useTheme();
   const [ttl, setTtl] = useState<RoomTtlMinutes>(60);
   const [e2ee, setE2ee] = useState(true);
-  const [codeChars, setCodeChars] = useState<string[]>(['', '', '', '', '', '']);
+  const [joinCode, setJoinCode] = useState('');
   const [activeCard, setActiveCard] = useState(0);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const slotRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const joinCode = codeChars.every((c) => c.length === 1)
-    ? `${codeChars.slice(0, 3).join('')}-${codeChars.slice(3).join('')}`
-    : '';
-
-  function handleSlotChange(index: number, value: string) {
+  function handleJoinCodeChange(raw: string) {
     setError(null);
-    const cleaned = value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
-    if (!cleaned) {
-      setCodeChars((prev) => {
-        const next = [...prev];
-        next[index] = '';
-        return next;
-      });
-      return;
-    }
-    if (cleaned.length > 1) {
-      const chars = cleaned.slice(0, 6).split('');
-      const next = ['', '', '', '', '', ''];
-      chars.forEach((ch, i) => {
-        next[i] = ch;
-      });
-      setCodeChars(next);
-      slotRefs.current[Math.min(chars.length, 5)]?.focus();
-      return;
-    }
-    setCodeChars((prev) => {
-      const next = [...prev];
-      next[index] = cleaned;
-      return next;
-    });
-    if (index < 5) {
-      slotRefs.current[index + 1]?.focus();
-    }
-  }
-
-  function handleSlotKeyDown(index: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Backspace' && !codeChars[index] && index > 0) {
-      slotRefs.current[index - 1]?.focus();
-    }
-    if (e.key === 'Enter' && joinCode) {
-      router.push(`/room/${joinCode}`);
-    }
+    const alnum = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+    setJoinCode(alnum.length > 3 ? `${alnum.slice(0, 3)}-${alnum.slice(3)}` : alnum);
   }
 
   async function createWithOptions(selectedTtl: RoomTtlMinutes, selectedE2ee: boolean) {
@@ -182,38 +143,25 @@ export default function HomePage() {
               <div className="h-px flex-1 bg-[var(--border-subtle)]" />
             </div>
 
-            {/* Join Now — sleek underline code slots inside Liquid Glass pill */}
+            {/* Join Now — clean auto-formatting Liquid Glass pill */}
             <form onSubmit={handleJoinRoom} className="space-y-2.5">
-              <div className="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-full px-4 py-2">
-                <div className="flex items-center gap-1.5">
-                  {codeChars.map((char, idx) => (
-                    <div key={idx} className="flex items-center gap-1.5">
-                      <input
-                        id={idx === 0 ? 'join-code-input' : undefined}
-                        ref={(el) => {
-                          slotRefs.current[idx] = el;
-                        }}
-                        type="text"
-                        inputMode="text"
-                        aria-label={`Room code character ${idx + 1}`}
-                        value={char}
-                        onChange={(e) => handleSlotChange(idx, e.target.value)}
-                        onKeyDown={(e) => handleSlotKeyDown(idx, e)}
-                        maxLength={6}
-                        placeholder="·"
-                        className="font-mono h-8 w-7 border-b-2 border-[var(--border-strong)] bg-transparent text-center text-sm font-semibold uppercase text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none sm:w-8"
-                      />
-                      {idx === 2 && (
-                        <span className="text-xs text-[var(--text-muted)] select-none">-</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
+              <div className="liquid-glass flex items-center gap-2 rounded-full p-1.5 pl-4">
+                <KeyRound className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                <input
+                  id="join-code-input"
+                  type="text"
+                  value={joinCode}
+                  onChange={(e) => handleJoinCodeChange(e.target.value)}
+                  placeholder="Enter room code (e.g. X9K-42M)"
+                  maxLength={7}
+                  aria-label="Room code"
+                  className="font-mono min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] focus:outline-none"
+                />
 
                 <button
                   type="submit"
                   aria-label="Join room"
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] sm:flex-initial"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--text-primary)] hover:text-[var(--bg-ground)]"
                 >
                   Join Now
                   <ArrowRight className="h-3.5 w-3.5" />

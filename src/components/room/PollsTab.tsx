@@ -132,7 +132,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
             disabled={e2ee && !e2eeKey}
             placeholder="Ask a question..."
             maxLength={300}
-            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none sm:text-sm"
           />
 
           <div className="space-y-2">
@@ -145,7 +145,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
                   disabled={e2ee && !e2eeKey}
                   placeholder={`Option ${idx + 1}`}
                   maxLength={120}
-                  className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none"
+                  className="min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--border-strong)] focus:outline-none sm:text-sm"
                 />
                 {options.length > 2 && (
                   <button

@@ -336,7 +336,7 @@ export default function RoomPage() {
 
   if (closedReason) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center px-6">
+      <main className="relative flex min-h-dvh items-center justify-center px-6">
         {theme === 'dark' && <SideRays />}
         <div className="reflective-card relative z-10 max-w-md space-y-4 rounded-2xl p-6 text-center">
           <AlertTriangle className="mx-auto h-8 w-8 text-[var(--danger)]" />
@@ -356,7 +356,7 @@ export default function RoomPage() {
 
   if (!profileLoaded) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center px-6">
+      <main className="relative flex min-h-dvh items-center justify-center px-6">
         {theme === 'dark' && <SideRays />}
       </main>
     );
@@ -364,7 +364,7 @@ export default function RoomPage() {
 
   if (!readyToJoin) {
     return (
-      <div className="relative flex min-h-screen flex-col justify-between overflow-hidden">
+      <div className="relative flex min-h-dvh flex-col justify-between overflow-x-hidden">
         {theme === 'dark' && <SideRays />}
 
         <header className="relative z-30 px-4 pt-4 sm:px-6">
@@ -447,7 +447,7 @@ export default function RoomPage() {
 
   if (!room || !me) {
     return (
-      <main className="relative flex min-h-screen items-center justify-center px-6">
+      <main className="relative flex min-h-dvh items-center justify-center px-6">
         {theme === 'dark' && <SideRays />}
         <p className="relative z-10 text-sm text-[var(--text-muted)]">Connecting to {roomCode}...</p>
       </main>
@@ -461,7 +461,7 @@ export default function RoomPage() {
   };
 
   return (
-    <div className="relative flex h-screen flex-col overflow-hidden">
+    <div className="relative flex h-dvh flex-col overflow-hidden">
       {theme === 'dark' && <SideRays opacity={0.6} />}
 
       {/* Top Floating Liquid Glass Capsule Navbar */}
@@ -589,7 +589,7 @@ export default function RoomPage() {
 
         {/* Mobile Online Participants Popover */}
         {showPeers && (
-          <div className="reflective-card absolute top-full right-4 z-40 mt-2 w-60 rounded-2xl p-3 lg:hidden">
+          <div className="reflective-card absolute top-full right-4 z-40 mt-2 w-[min(15rem,calc(100vw-2rem))] rounded-2xl p-3 lg:hidden">
             <p className="mb-2 px-1 text-xs font-medium text-[var(--text-muted)]">
               Online ({room.participants.length})
             </p>

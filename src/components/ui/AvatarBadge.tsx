@@ -144,7 +144,7 @@ export function IdentityPicker({
           maxLength={24}
           required
           aria-label="Your display name or emoji"
-          className="min-w-0 flex-1 bg-transparent py-1 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent py-1 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none sm:text-sm"
         />
       </div>
     </div>

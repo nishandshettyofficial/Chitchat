@@ -325,8 +325,8 @@ export function ChatTab({
                         )}
                       </div>
 
-                      {/* Hover reaction bar */}
-                      <div className="liquid-glass flex items-center gap-0.5 rounded-full px-1.5 py-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                      {/* Hover / touch reaction bar */}
+                      <div className="liquid-glass flex items-center gap-0.5 rounded-full px-1.5 py-0.5 opacity-85 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100">
                         {QUICK_EMOJIS.map((emoji) => (
                           <button
                             key={emoji}
@@ -391,13 +391,13 @@ export function ChatTab({
       >
         <div ref={emojiPickerRef} className="relative">
           {showEmojiPicker && (
-            <div className="absolute bottom-full left-0 z-40 mb-3 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[var(--border-strong)] shadow-2xl">
+            <div className="absolute bottom-full left-0 z-40 mb-3 max-h-[52dvh] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[var(--border-strong)] shadow-2xl">
               <EmojiPicker
                 theme={theme === 'dark' ? Theme.DARK : Theme.LIGHT}
                 onEmojiClick={(emojiData) => insertEmoji(emojiData.emoji)}
                 searchPlaceholder="Search emoji"
-                width={320}
-                height={380}
+                width={308}
+                height={340}
                 lazyLoadEmojis
               />
             </div>
@@ -445,7 +445,7 @@ export function ChatTab({
                   : 'Write a message...'
               }
               maxLength={4000}
-              className="min-w-[120px] flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-50"
+              className="min-w-0 flex-1 bg-transparent px-2 py-1.5 text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-50 sm:text-sm"
             />
 
             <button

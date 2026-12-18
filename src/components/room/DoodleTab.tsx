@@ -75,6 +75,7 @@ export function DoodleTab({ strokes, onStroke, onUndo, onClear }: DoodleTabProps
   function handlePointerDown(e: React.PointerEvent<HTMLCanvasElement>) {
     const pt = getPoint(e);
     if (!pt) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     drawingRef.current = true;
     currentPointsRef.current = [pt[0], pt[1]];
   }

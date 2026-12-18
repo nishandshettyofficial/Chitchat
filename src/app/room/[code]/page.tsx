@@ -81,14 +81,6 @@ export default function RoomPage() {
   }, [room]);
 
   useEffect(() => {
-    function handleVisibility() {
-      if (document.hidden) setPrivacyBlur(true);
-    }
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, []);
-
-  useEffect(() => {
     if (!roomCode) return;
     const socket = getSocket();
 
@@ -261,7 +253,7 @@ export default function RoomPage() {
       {/* Top Floating Liquid Glass Capsule Navbar (matches landing page CardNav) */}
       <header className="relative z-30 px-4 pt-4 sm:px-6">
         <div className="liquid-glass mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 sm:rounded-full sm:px-4">
-          {/* Left: Stealth ChitChat toggle + Room Code + Timer + Copy/QR */}
+          {/* Left: Stealth ChitChat toggle + Room Code + Timer */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
@@ -283,28 +275,6 @@ export default function RoomPage() {
             )}
 
             <span className="text-xs text-[var(--text-muted)]">{remaining}</span>
-
-            <button
-              type="button"
-              onClick={handleCopy}
-              title="Copy invite link"
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-            >
-              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              {copied ? 'Copied' : 'Invite'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowQr((prev) => !prev);
-                setShowPeers(false);
-              }}
-              aria-label="Toggle QR code"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-            >
-              <QrCode className="h-3.5 w-3.5" />
-            </button>
           </div>
 
           {/* Center: Mode Switcher Pills */}
@@ -334,23 +304,43 @@ export default function RoomPage() {
             })}
           </nav>
 
-          {/* Right: Persona + Online count + Blur + Nuke */}
+          {/* Right: Invite, QR, Online count, Blur, Nuke */}
           <div className="order-2 flex items-center gap-1.5 sm:order-3">
+            <button
+              type="button"
+              onClick={handleCopy}
+              title="Copy invite link"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+            >
+              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              <span className="hidden sm:inline">{copied ? 'Copied' : 'Invite'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowQr((prev) => !prev);
+                setShowPeers(false);
+              }}
+              aria-label="Toggle QR code"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+            >
+              <QrCode className="h-3.5 w-3.5" />
+            </button>
+
             <button
               type="button"
               onClick={() => {
                 setShowPeers((prev) => !prev);
                 setShowQr(false);
               }}
+              aria-label="Online participants"
               className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-xs text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
             >
               <span
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: me.color }}
               />
-              <span className="hidden max-w-[100px] truncate font-medium lg:inline">
-                {me.codename}
-              </span>
               <span className="inline-flex items-center gap-0.5 text-[11px] text-[var(--text-muted)]">
                 <Users className="h-3 w-3" />
                 {room.participants.length}

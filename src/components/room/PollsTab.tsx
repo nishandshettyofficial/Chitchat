@@ -123,7 +123,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
       {/* Create poll + Icebreaker bar */}
       <form
         onSubmit={handleSubmit}
-        className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+        className="liquid-glass space-y-3 rounded-2xl p-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-medium text-[var(--text-secondary)]">
@@ -174,7 +174,7 @@ export function PollsTab({ polls, myId, e2ee, e2eeKey, onCreatePoll, onVote }: P
         <button
           type="submit"
           disabled={!question.trim() || !opt1.trim() || !opt2.trim() || (e2ee && !e2eeKey)}
-          className="inline-flex items-center gap-1.5 rounded bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-ground)] hover:opacity-90 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-ground)] hover:opacity-90 disabled:opacity-40"
         >
           <Plus className="h-3.5 w-3.5" />
           Launch Poll

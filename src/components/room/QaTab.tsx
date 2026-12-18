@@ -108,9 +108,9 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
 
       <form
         onSubmit={handleSubmit}
-        className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:px-6"
+        className="border-t border-[var(--border-subtle)] px-4 py-3 sm:px-5"
       >
-        <div className="flex gap-2">
+        <div className="liquid-glass flex items-center gap-2 rounded-full px-3 py-1.5">
           <input
             type="text"
             value={draft}
@@ -118,12 +118,12 @@ export function QaTab({ items, myId, e2ee, e2eeKey, onAdd, onUpvote }: QaTabProp
             disabled={e2ee && !e2eeKey}
             placeholder="Ask an anonymous question or share a confession..."
             maxLength={1000}
-            className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none disabled:opacity-50"
+            className="flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={!draft.trim() || (e2ee && !e2eeKey)}
-            className="inline-flex items-center gap-1.5 rounded bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-ground)] hover:opacity-90 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-1.5 text-xs font-medium text-[var(--bg-ground)] hover:opacity-90 disabled:opacity-40"
           >
             <Send className="h-3.5 w-3.5" />
             Post

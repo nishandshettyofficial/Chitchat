@@ -212,21 +212,21 @@ export function ChatTab({
         </div>
       )}
 
-      {/* Composer */}
+      {/* Liquid Glass Composer */}
       <form
         onSubmit={handleSubmit}
-        className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 sm:px-6"
+        className="border-t border-[var(--border-subtle)] px-4 py-3 sm:px-5"
       >
-        <div className="flex items-center gap-2">
+        <div className="liquid-glass flex items-center gap-2 rounded-full px-2 py-1.5">
           {/* Compact burn-after-read cycle pill */}
           <button
             type="button"
             onClick={cycleBurn}
             title="Cycle burn-after-read timer"
-            className={`inline-flex shrink-0 items-center gap-1 rounded border px-2.5 py-2 text-xs transition-colors duration-150 ${
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs transition-colors duration-150 ${
               burnSeconds
-                ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--accent)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
@@ -244,13 +244,13 @@ export function ChatTab({
                 : 'Write an anonymous message...'
             }
             maxLength={4000}
-            className="min-w-[200px] flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none disabled:opacity-50"
+            className="min-w-[160px] flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-50"
           />
 
           <button
             type="submit"
             disabled={!draft.trim() || (e2ee && !e2eeKey)}
-            className="inline-flex items-center gap-1.5 rounded bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-1.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             <Send className="h-3.5 w-3.5" />
             Send

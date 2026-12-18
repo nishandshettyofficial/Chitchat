@@ -132,14 +132,14 @@ export function DoodleTab({ strokes, onStroke, onClear }: DoodleTabProps) {
         <button
           type="button"
           onClick={onClear}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <Trash2 className="h-3.5 w-3.5" />
           Clear Canvas
         </button>
       </div>
 
-      <div className="overflow-hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <canvas
           ref={canvasRef}
           width={960}

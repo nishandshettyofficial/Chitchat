@@ -258,11 +258,21 @@ export default function RoomPage() {
       {theme === 'dark' && <SideRays opacity={0.45} />}
 
       {/* Mobile Header + Channel Pills */}
-      <div className="relative z-10 flex flex-col gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 md:hidden">
+      <div className="liquid-glass relative z-10 flex flex-col gap-2 rounded-2xl p-3 md:hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-semibold tracking-wider">{room.code}</span>
-            {room.e2ee && <Lock className="h-3.5 w-3.5 text-[var(--accent)]" />}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle color theme"
+              className="bg-transparent p-0 text-xs font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
+            >
+              ChitChat
+            </button>
+            <span className="font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)]">
+              {room.code}
+            </span>
+            {room.e2ee && <Lock className="h-3.5 w-3.5 text-[var(--text-secondary)]" />}
             <span className="text-xs text-[var(--text-muted)]">{remaining}</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -311,18 +321,23 @@ export default function RoomPage() {
         </div>
       </div>
 
-      {/* Left Discord Channel Rail (Desktop) */}
-      <aside className="relative z-10 hidden w-60 shrink-0 flex-col justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-3 backdrop-blur-sm md:flex">
+      {/* Left Liquid Glass Channel Rail (Desktop) */}
+      <aside className="liquid-glass relative z-10 hidden w-60 shrink-0 flex-col justify-between rounded-2xl p-3 md:flex">
         <div className="space-y-4">
           {/* Room identity header */}
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-mono text-sm font-semibold tracking-wider text-[var(--text-primary)]">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label="Toggle color theme"
+                  className="bg-transparent p-0 font-mono text-sm font-semibold tracking-wider text-[var(--text-primary)] focus:outline-none"
+                >
                   {room.code}
-                </span>
+                </button>
                 {room.e2ee && (
-                  <Lock className="h-3 w-3 text-[var(--accent)]" aria-label="End-to-end encrypted" />
+                  <Lock className="h-3 w-3 text-[var(--text-secondary)]" aria-label="End-to-end encrypted" />
                 )}
               </div>
               <span className="text-[11px] text-[var(--text-muted)]">
@@ -457,8 +472,8 @@ export default function RoomPage() {
         </div>
       </aside>
 
-      {/* Center Intercom Messenger Workspace */}
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95">
+      {/* Center Apple Glass Workspace */}
+      <main className="apple-glass-elevated relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3 sm:px-5">
           <div className="flex items-center gap-2">
             <Hash className="h-4 w-4 text-[var(--text-muted)]" />
@@ -556,8 +571,8 @@ export default function RoomPage() {
         )}
       </main>
 
-      {/* Right Discord Online Personas Rail (Large screens) */}
-      <aside className="relative z-10 hidden w-52 shrink-0 flex-col rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/90 p-3 backdrop-blur-sm lg:flex">
+      {/* Right Liquid Glass Online Personas Rail */}
+      <aside className="liquid-glass relative z-10 hidden w-52 shrink-0 flex-col rounded-2xl p-3 lg:flex">
         <div className="mb-3 flex items-center justify-between px-1">
           <span className="text-[11px] font-semibold text-[var(--text-muted)]">
             Online — {room.participants.length}

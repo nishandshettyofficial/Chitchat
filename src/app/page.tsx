@@ -54,10 +54,10 @@ export default function HomePage() {
       }
       if (res.hostToken) {
         try {
-          sessionStorage.setItem(`chitchat-host-${res.code}`, res.hostToken);
+          sessionStorage.setItem(`chitzi-host-${res.code}`, res.hostToken);
           if (res.expiresAt) {
             sessionStorage.setItem(
-              `chitchat-meta-${res.code}`,
+              `chitzi-meta-${res.code}`,
               JSON.stringify({ expiresAt: res.expiresAt, hostToken: res.hostToken })
             );
           }
@@ -65,7 +65,7 @@ export default function HomePage() {
       }
       const key = await deriveRoomKeyFromCode(res.code);
       try {
-        sessionStorage.setItem(`chitchat-key-${res.code}`, key);
+        sessionStorage.setItem(`chitzi-key-${res.code}`, key);
       } catch {}
       router.push(`/room/${res.code}#k=${key}`);
     } catch {

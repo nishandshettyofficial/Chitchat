@@ -13,14 +13,14 @@ export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>('dark');
 
   useEffect(() => {
-    const saved = localStorage.getItem('chitchat-theme');
+    const saved = localStorage.getItem('chitzi-theme');
     const initial: ThemeMode = saved === 'light' ? 'light' : 'dark';
     setTheme(initial);
     document.documentElement.setAttribute('data-theme', initial);
   }, []);
 
   function applyTheme(next: ThemeMode) {
-    localStorage.setItem('chitchat-theme', next);
+    localStorage.setItem('chitzi-theme', next);
     document.documentElement.setAttribute('data-theme', next);
     setTheme(next);
   }

@@ -36,14 +36,14 @@ export interface StoredRoom {
 }
 
 const globalForStore = globalThis as unknown as {
-  __chitchatRooms?: Map<string, StoredRoom>;
+  __chitziRooms?: Map<string, StoredRoom>;
 };
 
 function getMemoryMap(): Map<string, StoredRoom> {
-  if (!globalForStore.__chitchatRooms) {
-    globalForStore.__chitchatRooms = new Map<string, StoredRoom>();
+  if (!globalForStore.__chitziRooms) {
+    globalForStore.__chitziRooms = new Map<string, StoredRoom>();
   }
-  return globalForStore.__chitchatRooms;
+  return globalForStore.__chitziRooms;
 }
 
 function getRedisClient(): Redis | null {
@@ -59,7 +59,7 @@ function normalizeCode(raw: string): string {
 }
 
 function roomKey(code: string): string {
-  return `chitchat:room:${code}`;
+  return `chitzi:room:${code}`;
 }
 
 async function readRawRoom(code: string): Promise<StoredRoom | null> {

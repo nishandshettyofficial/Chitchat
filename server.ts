@@ -200,6 +200,6 @@ app.prepare().then(() => {
   });
 
   httpServer.listen(port, hostname, () => {
-    console.log(`> ChitChat ready on http://${hostname}:${port}`);
+    console.log(`> Chitzi ready on http://${hostname}:${port}`);
   });
 });

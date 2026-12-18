@@ -37,7 +37,7 @@ export function CardNav({ onToggleTheme, onSelectCard }: CardNavProps) {
       <div className="relative mx-auto max-w-3xl">
         {/* Liquid Glass Capsule Bar — clean, zero duplicate Create/Join buttons */}
         <div className="liquid-glass flex h-12 items-center justify-between gap-3 rounded-full px-2.5 sm:px-3.5">
-          {/* Left: Menu trigger + stealth ChitChat theme toggle */}
+          {/* Left: Menu trigger + stealth Chitzi theme toggle */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"

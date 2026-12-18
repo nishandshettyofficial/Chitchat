@@ -34,7 +34,7 @@ export async function deriveRoomKeyFromCode(code: string): Promise<string> {
   const enc = new TextEncoder();
   const baseKey = await crypto.subtle.importKey(
     'raw',
-    enc.encode(`chitchat-e2ee:${code.trim()}`),
+    enc.encode(`chitzi-e2ee:${code.trim()}`),
     'PBKDF2',
     false,
     ['deriveBits']
@@ -42,7 +42,7 @@ export async function deriveRoomKeyFromCode(code: string): Promise<string> {
   const bits = await crypto.subtle.deriveBits(
     {
       name: 'PBKDF2',
-      salt: enc.encode(`chitchat-salt-v1:${code.trim()}`),
+      salt: enc.encode(`chitzi-salt-v1:${code.trim()}`),
       iterations: 100_000,
       hash: 'SHA-256',
     },

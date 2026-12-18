@@ -79,7 +79,7 @@ export default function RoomPage() {
 
     if (!initialKey && roomCode) {
       try {
-        initialKey = sessionStorage.getItem(`chitchat-key-${roomCode}`);
+        initialKey = sessionStorage.getItem(`chitzi-key-${roomCode}`);
       } catch {}
     }
 
@@ -106,7 +106,7 @@ export default function RoomPage() {
 
     if (roomCode) {
       try {
-        const raw = sessionStorage.getItem(`chitchat-profile-${roomCode}`);
+        const raw = sessionStorage.getItem(`chitzi-profile-${roomCode}`);
         if (raw) {
           const parsed = JSON.parse(raw) as { codename?: string; avatar?: AvatarId };
           if (parsed.avatar) setDraftAvatar(parsed.avatar);
@@ -150,10 +150,10 @@ export default function RoomPage() {
 
   useEffect(() => {
     try {
-      let id = sessionStorage.getItem('chitchat-client-id');
+      let id = sessionStorage.getItem('chitzi-client-id');
       if (!id) {
         id = crypto.randomUUID();
-        sessionStorage.setItem('chitchat-client-id', id);
+        sessionStorage.setItem('chitzi-client-id', id);
       }
       setClientId(id);
     } catch {
@@ -168,8 +168,8 @@ export default function RoomPage() {
     let hostToken: string | undefined;
     let roomMeta: { expiresAt?: number; hostToken?: string } | undefined;
     try {
-      hostToken = sessionStorage.getItem(`chitchat-host-${roomCode}`) ?? undefined;
-      const rawMeta = sessionStorage.getItem(`chitchat-meta-${roomCode}`);
+      hostToken = sessionStorage.getItem(`chitzi-host-${roomCode}`) ?? undefined;
+      const rawMeta = sessionStorage.getItem(`chitzi-meta-${roomCode}`);
       if (rawMeta) roomMeta = JSON.parse(rawMeta);
     } catch {}
 
@@ -177,10 +177,10 @@ export default function RoomPage() {
       setConfirmNuke(false);
       setIsBurning(true);
       try {
-        sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
-        sessionStorage.removeItem(`chitchat-key-${roomCode}`);
-        sessionStorage.removeItem(`chitchat-host-${roomCode}`);
-        sessionStorage.removeItem(`chitchat-meta-${roomCode}`);
+        sessionStorage.removeItem(`chitzi-profile-${roomCode}`);
+        sessionStorage.removeItem(`chitzi-key-${roomCode}`);
+        sessionStorage.removeItem(`chitzi-host-${roomCode}`);
+        sessionStorage.removeItem(`chitzi-meta-${roomCode}`);
       } catch {}
     };
 
@@ -292,10 +292,10 @@ export default function RoomPage() {
         setConfirmNuke(false);
         setIsBurning(true);
         try {
-          sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
-          sessionStorage.removeItem(`chitchat-key-${roomCode}`);
-          sessionStorage.removeItem(`chitchat-host-${roomCode}`);
-          sessionStorage.removeItem(`chitchat-meta-${roomCode}`);
+          sessionStorage.removeItem(`chitzi-profile-${roomCode}`);
+          sessionStorage.removeItem(`chitzi-key-${roomCode}`);
+          sessionStorage.removeItem(`chitzi-host-${roomCode}`);
+          sessionStorage.removeItem(`chitzi-meta-${roomCode}`);
         } catch {}
         return;
       }
@@ -315,7 +315,7 @@ export default function RoomPage() {
     setNameError(null);
     try {
       sessionStorage.setItem(
-        `chitchat-profile-${roomCode}`,
+        `chitzi-profile-${roomCode}`,
         JSON.stringify({ codename: trimmed, avatar: draftAvatar })
       );
     } catch {
@@ -467,7 +467,7 @@ export default function RoomPage() {
       {/* Top Floating Liquid Glass Capsule Navbar */}
       <header className={`relative z-30 px-4 pt-4 sm:px-6 ${isBurning ? 'pointer-events-none' : ''}`}>
         <div className="liquid-glass mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl px-3.5 py-2 sm:rounded-full sm:px-5">
-          {/* Left: Stealth ChitChat toggle + Room Code + Timer */}
+          {/* Left: Stealth Chitzi toggle + Room Code + Timer */}
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -573,8 +573,8 @@ export default function RoomPage() {
                 onClick={async () => {
                   await sendRoomAction({ action: 'leave' });
                   try {
-                    sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
-                    sessionStorage.removeItem(`chitchat-key-${roomCode}`);
+                    sessionStorage.removeItem(`chitzi-profile-${roomCode}`);
+                    sessionStorage.removeItem(`chitzi-key-${roomCode}`);
                   } catch {}
                   router.push('/');
                 }}
@@ -813,15 +813,15 @@ export default function RoomPage() {
                 onClick={() => {
                   let hostToken = '';
                   try {
-                    hostToken = sessionStorage.getItem(`chitchat-host-${roomCode}`) ?? '';
+                    hostToken = sessionStorage.getItem(`chitzi-host-${roomCode}`) ?? '';
                   } catch {}
                   setConfirmNuke(false);
                   setIsBurning(true);
                   try {
-                    sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
-                    sessionStorage.removeItem(`chitchat-key-${roomCode}`);
-                    sessionStorage.removeItem(`chitchat-host-${roomCode}`);
-                    sessionStorage.removeItem(`chitchat-meta-${roomCode}`);
+                    sessionStorage.removeItem(`chitzi-profile-${roomCode}`);
+                    sessionStorage.removeItem(`chitzi-key-${roomCode}`);
+                    sessionStorage.removeItem(`chitzi-host-${roomCode}`);
+                    sessionStorage.removeItem(`chitzi-meta-${roomCode}`);
                   } catch {}
                   sendRoomAction({ action: 'burn', hostToken });
                 }}

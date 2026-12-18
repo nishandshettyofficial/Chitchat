@@ -14,10 +14,8 @@ import {
   Lock,
   MessageSquare,
   PenTool,
-  QrCode,
   Users,
 } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
 import { ChatTab } from '@/components/room/ChatTab';
 import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
@@ -60,7 +58,6 @@ export default function RoomPage() {
   const [closedReason, setClosedReason] = useState<string | null>(null);
   const [remaining, setRemaining] = useState('--:--');
   const [copied, setCopied] = useState(false);
-  const [showQr, setShowQr] = useState(false);
   const [showPeers, setShowPeers] = useState(false);
   const [confirmNuke, setConfirmNuke] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
@@ -304,13 +301,13 @@ export default function RoomPage() {
             })}
           </nav>
 
-          {/* Right: Invite, QR, Online count, Blur, Nuke */}
+          {/* Right: Invite, Mobile Online toggle, Blur, Nuke */}
           <div className="order-2 flex items-center gap-1.5 sm:order-3">
             <button
               type="button"
               onClick={handleCopy}
               title="Copy invite link"
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-3 text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
             >
               {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               <span className="hidden sm:inline">{copied ? 'Copied' : 'Invite'}</span>
@@ -318,33 +315,12 @@ export default function RoomPage() {
 
             <button
               type="button"
-              onClick={() => {
-                setShowQr((prev) => !prev);
-                setShowPeers(false);
-              }}
-              aria-label="Toggle QR code"
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
-            >
-              <QrCode className="h-3.5 w-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowPeers((prev) => !prev);
-                setShowQr(false);
-              }}
+              onClick={() => setShowPeers((prev) => !prev)}
               aria-label="Online participants"
-              className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-xs text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--border-strong)]"
+              className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-[11px] text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)] lg:hidden"
             >
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: me.color }}
-              />
-              <span className="inline-flex items-center gap-0.5 text-[11px] text-[var(--text-muted)]">
-                <Users className="h-3 w-3" />
-                {room.participants.length}
-              </span>
+              <Users className="h-3 w-3" />
+              {room.participants.length}
             </button>
 
             <button
@@ -393,21 +369,9 @@ export default function RoomPage() {
           </div>
         </div>
 
-        {/* Floating QR Popover */}
-        {showQr && shareUrl && (
-          <div className="reflective-card absolute top-full left-4 z-40 mt-2 rounded-2xl p-4 sm:left-1/4">
-            <div className="rounded-xl bg-white p-2.5">
-              <QRCodeSVG value={shareUrl} size={148} />
-            </div>
-            <p className="mt-2.5 text-center font-mono text-xs text-[var(--text-secondary)]">
-              {room.code}
-            </p>
-          </div>
-        )}
-
-        {/* Floating Online Participants Popover */}
+        {/* Mobile Online Participants Popover */}
         {showPeers && (
-          <div className="reflective-card absolute top-full right-4 z-40 mt-2 w-60 rounded-2xl p-3 sm:right-12">
+          <div className="reflective-card absolute top-full right-4 z-40 mt-2 w-60 rounded-2xl p-3 lg:hidden">
             <p className="mb-2 px-1 text-xs font-medium text-[var(--text-muted)]">
               Online ({room.participants.length})
             </p>
@@ -437,8 +401,8 @@ export default function RoomPage() {
         )}
       </header>
 
-      {/* Centered Floating Glass Room Workspace */}
-      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-4 py-4 sm:px-6">
+      {/* Centered Floating Glass Room Workspace + Right People Rail */}
+      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-4 px-4 py-4 sm:px-6">
         <div className="apple-glass-elevated relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
           {room.e2ee && !e2eeKey && (
             <div className="border-b border-[var(--border-subtle)] bg-[var(--danger)]/10 px-4 py-2 text-center text-xs font-medium text-[var(--danger)]">
@@ -520,6 +484,56 @@ export default function RoomPage() {
             </div>
           )}
         </div>
+
+        {/* Right Liquid Glass People Rail */}
+        <aside className="liquid-glass hidden w-60 shrink-0 flex-col justify-between rounded-2xl p-4 lg:flex">
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                In this room
+              </span>
+              <span className="text-xs text-[var(--text-muted)]">
+                {room.participants.length}
+              </span>
+            </div>
+
+            <div className="space-y-1">
+              {room.participants.map((p) => (
+                <div
+                  key={p.id}
+                  className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: p.color }}
+                    />
+                    <span className="truncate font-medium text-[var(--text-primary)]">
+                      {p.codename}
+                      {p.id === me.id ? ' (you)' : ''}
+                    </span>
+                  </span>
+                  {p.isHost && (
+                    <span className="text-[11px] text-[var(--text-muted)]">Host</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
+            <p className="text-[11px] text-[var(--text-muted)]">Your alias</p>
+            <div className="mt-1 flex items-center gap-2">
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: me.color }}
+              />
+              <span className="truncate text-xs font-medium text-[var(--text-primary)]">
+                {me.codename}
+              </span>
+            </div>
+          </div>
+        </aside>
       </main>
     </div>
   );

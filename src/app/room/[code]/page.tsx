@@ -11,7 +11,6 @@ import {
   Copy,
   Eye,
   EyeOff,
-  Flame,
   Lock,
   MessageSquare,
   PenTool,
@@ -21,6 +20,7 @@ import { ChatTab } from '@/components/room/ChatTab';
 import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
 import { AvatarBadge, AvatarId, IdentityPicker } from '@/components/ui/AvatarBadge';
+import { LiveFire } from '@/components/ui/LiveFire';
 import { SideRays } from '@/components/ui/SideRays';
 import { SpecularButton } from '@/components/ui/SpecularButton';
 import { useTheme } from '@/components/ui/ThemeToggle';
@@ -517,9 +517,9 @@ export default function RoomPage() {
             {me.isHost && (
               <SpecularButton
                 onClick={() => setConfirmNuke(true)}
-                className="h-8 text-[#ff7847]"
+                className="h-8 text-[#ff8a5c]"
               >
-                <Flame className="animate-live-fire h-3.5 w-3.5 text-[#ff5a1f]" />
+                <LiveFire size={18} />
                 <span>Burn</span>
               </SpecularButton>
             )}
@@ -689,7 +689,7 @@ export default function RoomPage() {
         >
           <div className="reflective-card w-full max-w-sm space-y-5 rounded-2xl p-6 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#ff5a1f]/40 bg-[#ff5a1f]/15">
-              <Flame className="animate-live-fire h-6 w-6 text-[#ff5a1f]" />
+              <LiveFire size={32} />
             </div>
 
             <div className="space-y-1.5">
@@ -714,7 +714,7 @@ export default function RoomPage() {
                 onClick={() => socket.emit('nuke_room')}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#ff5a1f] py-2.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
               >
-                <Flame className="h-3.5 w-3.5" />
+                <LiveFire size={16} />
                 Burn Room
               </button>
             </div>
@@ -732,7 +732,7 @@ export default function RoomPage() {
           }}
         >
           <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#ff5a1f]/50 bg-[#ff5a1f]/20">
-            <Flame className="animate-live-fire h-8 w-8 text-[#ff6b35]" />
+            <LiveFire size={44} />
           </div>
           <div className="space-y-1">
             <p className="text-base font-semibold text-white">Burning room...</p>

@@ -1,11 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Flame, Lock, Send } from 'lucide-react';
+import dynamic from 'next/dynamic';
+import { Theme } from 'emoji-picker-react';
+import { Check, Copy, Flame, Lock, Send, Smile } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { AvatarBadge } from '@/components/ui/AvatarBadge';
+import { useTheme } from '@/components/ui/ThemeToggle';
 import { decryptText, encryptText } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
+
+const EmojiPicker = dynamic(() => import('emoji-picker-react'), { ssr: false });
 
 const QUICK_EMOJIS = ['👍', '🔥', '😂', '👀', '❤️'];
 
@@ -34,13 +39,35 @@ export function ChatTab({
   onReact,
   onTyping,
 }: ChatTabProps) {
+  const { theme } = useTheme();
   const [draft, setDraft] = useState('');
   const [burnSeconds, setBurnSeconds] = useState<number | undefined>(undefined);
   const [decryptedMap, setDecryptedMap] = useState<Record<string, string>>({});
   const [now, setNow] = useState(() => Date.now());
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const emojiPickerRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+    function onDocClick(e: MouseEvent) {
+      if (emojiPickerRef.current && !emojiPickerRef.current.contains(e.target as Node)) {
+        setShowEmojiPicker(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setShowEmojiPicker(false);
+    }
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [showEmojiPicker]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
@@ -83,6 +110,7 @@ export function ChatTab({
     if (e2ee && !e2eeKey) return;
 
     setDraft('');
+    setShowEmojiPicker(false);
     onTyping(false);
 
     if (e2ee && e2eeKey) {
@@ -102,6 +130,23 @@ export function ChatTab({
 
   function cycleBurn() {
     setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
+  }
+
+  function insertEmoji(emoji: string) {
+    const input = inputRef.current;
+    if (input && typeof input.selectionStart === 'number' && typeof input.selectionEnd === 'number') {
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const next = draft.slice(0, start) + emoji + draft.slice(end);
+      handleDraftChange(next);
+      requestAnimationFrame(() => {
+        input.focus();
+        input.setSelectionRange(start + emoji.length, start + emoji.length);
+      });
+    } else {
+      handleDraftChange(draft + emoji);
+      input?.focus();
+    }
   }
 
   return (
@@ -322,45 +367,76 @@ export function ChatTab({
       {/* Liquid Glass Composer */}
       <form
         onSubmit={handleSubmit}
-        className="border-t border-[var(--border-subtle)] px-4 py-3 sm:px-5"
+        className="relative border-t border-[var(--border-subtle)] px-4 py-3 sm:px-5"
       >
-        <div className="liquid-glass flex items-center gap-2 rounded-full px-2 py-1.5">
-          <button
-            type="button"
-            onClick={cycleBurn}
-            title="Cycle burn-after-read timer"
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors duration-150 ${
-              burnSeconds
-                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-                : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-            }`}
-          >
-            <Flame className="h-3.5 w-3.5" />
-            <span>{burnSeconds ? `Burn ${burnSeconds}s` : 'Burn off'}</span>
-          </button>
+        <div ref={emojiPickerRef} className="relative">
+          {showEmojiPicker && (
+            <div className="absolute bottom-full left-0 z-40 mb-3 overflow-hidden rounded-2xl border border-[var(--border-strong)] shadow-2xl">
+              <EmojiPicker
+                theme={theme === 'dark' ? Theme.DARK : Theme.LIGHT}
+                onEmojiClick={(emojiData) => insertEmoji(emojiData.emoji)}
+                searchPlaceholder="Search emoji"
+                width={320}
+                height={380}
+                lazyLoadEmojis
+              />
+            </div>
+          )}
 
-          <input
-            type="text"
-            value={draft}
-            onChange={(e) => handleDraftChange(e.target.value)}
-            disabled={e2ee && !e2eeKey}
-            placeholder={
-              e2ee && !e2eeKey
-                ? 'Cannot send without #k= encryption key in URL'
-                : 'Write an anonymous message...'
-            }
-            maxLength={4000}
-            className="min-w-[160px] flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-50"
-          />
+          <div className="liquid-glass flex items-center gap-1.5 rounded-full px-2 py-1.5">
+            <button
+              type="button"
+              onClick={cycleBurn}
+              title="Cycle burn-after-read timer"
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors duration-150 ${
+                burnSeconds
+                  ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                  : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <Flame className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{burnSeconds ? `Burn ${burnSeconds}s` : 'Burn off'}</span>
+            </button>
 
-          <button
-            type="submit"
-            disabled={!draft.trim() || (e2ee && !e2eeKey)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-1.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90 disabled:opacity-40"
-          >
-            <Send className="h-3.5 w-3.5" />
-            Send
-          </button>
+            <button
+              type="button"
+              onClick={() => setShowEmojiPicker((v) => !v)}
+              disabled={e2ee && !e2eeKey}
+              aria-label="Open emoji picker"
+              title="Emoji"
+              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ${
+                showEmojiPicker
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              } disabled:opacity-40`}
+            >
+              <Smile className="h-4 w-4" />
+            </button>
+
+            <input
+              ref={inputRef}
+              type="text"
+              value={draft}
+              onChange={(e) => handleDraftChange(e.target.value)}
+              disabled={e2ee && !e2eeKey}
+              placeholder={
+                e2ee && !e2eeKey
+                  ? 'Cannot send without #k= encryption key in URL'
+                  : 'Write an anonymous message...'
+              }
+              maxLength={4000}
+              className="min-w-[120px] flex-1 bg-transparent px-2 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none disabled:opacity-50"
+            />
+
+            <button
+              type="submit"
+              disabled={!draft.trim() || (e2ee && !e2eeKey)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-1.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90 disabled:opacity-40"
+            >
+              <Send className="h-3.5 w-3.5" />
+              Send
+            </button>
+          </div>
         </div>
       </form>
     </div>

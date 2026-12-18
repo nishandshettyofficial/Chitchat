@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock } from 'lucide-react';
+import { InfoFlashcards } from '@/components/ui/InfoFlashcards';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { generateRoomKey } from '@/lib/crypto';
@@ -13,27 +14,6 @@ const TTL_OPTIONS: { label: string; value: RoomTtlMinutes }[] = [
   { label: '15 min', value: 15 },
   { label: '1 hour', value: 60 },
   { label: '24 hours', value: 1440 },
-];
-
-const HOW_IT_WORKS = [
-  {
-    step: '1',
-    title: 'Create a room',
-    description:
-      'Choose how long the room stays open (15 min, 1 hour, or 24 hours) and get a unique 6-character code.',
-  },
-  {
-    step: '2',
-    title: 'Share the code or link',
-    description:
-      'Send the code or QR link to anyone. They join right away with a random nickname—no sign-up or real names.',
-  },
-  {
-    step: '3',
-    title: 'Chat, poll, Q&A, or doodle',
-    description:
-      'Use self-destructing messages, anonymous Q&A, live polls, or the shared canvas. When it expires or you click Nuke, everything is wiped.',
-  },
 ];
 
 export default function HomePage() {
@@ -222,29 +202,9 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Right column: Simple 3-step How It Works */}
+          {/* Right column: Floating Flashcard Stack */}
           <section className="lg:col-span-6 lg:pt-2">
-            <h2 className="mb-3 text-xs font-medium text-[var(--text-muted)]">
-              How it works
-            </h2>
-
-            <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-sm">
-              {HOW_IT_WORKS.map((item) => (
-                <div key={item.step} className="flex items-start gap-4 p-4">
-                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-ground)]/60 text-xs font-medium text-[var(--text-primary)]">
-                    {item.step}
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-medium text-[var(--text-primary)]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      {item.description}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <InfoFlashcards />
           </section>
         </div>
       </main>

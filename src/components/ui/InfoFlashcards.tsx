@@ -13,27 +13,27 @@ interface FlashcardItem {
 const CARDS: FlashcardItem[] = [
   {
     step: '01',
-    badge: 'CREATE',
-    title: 'Create a room',
+    badge: 'IDENTITY',
+    title: 'Anonymous codenames',
     description:
-      'Choose how long the room stays open (15 min, 1 hour, or 24 hours) and generate a unique 6-character code.',
-    detail: 'Lives in server memory only—no database, no accounts.',
+      'Everyone who joins receives a random codename and color—no sign-up, no email, and no phone number.',
+    detail: 'Only your room code or invite link connects you.',
   },
   {
     step: '02',
-    badge: 'SHARE',
-    title: 'Share the code or link',
+    badge: 'SELF-DESTRUCT',
+    title: 'Burn timers & Nuke',
     description:
-      'Send the room code or QR link to anyone. They join right away with an auto-assigned nickname.',
-    detail: 'When Encryption is on, the key stays inside the URL #fragment.',
+      'Set individual messages to auto-burn in 10s or 30s, or hit Nuke as host to erase the room for everyone.',
+    detail: 'Everything lives in server RAM only—nothing touches disk.',
   },
   {
     step: '03',
-    badge: 'DISAPPEAR',
-    title: 'Chat, poll, Q&A, or doodle',
+    badge: 'INSIDE A ROOM',
+    title: 'Chat, Q&A, polls & doodle',
     description:
-      'Send self-destructing messages, run live polls, upvote anonymous Q&A, or sketch on the shared canvas.',
-    detail: 'Hit Nuke at any time to erase the room for everyone immediately.',
+      'Switch cleanly between live encrypted chat, upvoted anonymous Q&A, instant polls, and a shared canvas.',
+    detail: 'Built-in Privacy Blur hides the screen when you switch tabs.',
   },
 ];
 
@@ -47,12 +47,16 @@ interface TiltState {
 
 const DEFAULT_TILT: TiltState = { rx: 0, ry: 0, gx: 50, gy: 30, hovering: false };
 
-export function InfoFlashcards() {
-  const [activeIndex, setActiveIndex] = useState(0);
+interface InfoFlashcardsProps {
+  activeIndex: number;
+  onChangeIndex: (index: number) => void;
+}
+
+export function InfoFlashcards({ activeIndex, onChangeIndex }: InfoFlashcardsProps) {
   const [tilt, setTilt] = useState<TiltState>(DEFAULT_TILT);
 
   function nextCard() {
-    setActiveIndex((prev) => (prev + 1) % CARDS.length);
+    onChangeIndex((activeIndex + 1) % CARDS.length);
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLButtonElement>) {
@@ -92,7 +96,7 @@ export function InfoFlashcards() {
           <button
             key={card.step}
             type="button"
-            onClick={() => (isCenter ? nextCard() : setActiveIndex(index))}
+            onClick={() => (isCenter ? nextCard() : onChangeIndex(index))}
             onPointerMove={isCenter ? handlePointerMove : undefined}
             onPointerLeave={isCenter ? () => setTilt(DEFAULT_TILT) : undefined}
             style={{
@@ -118,10 +122,10 @@ export function InfoFlashcards() {
             <div className="relative z-10 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="rounded border border-[var(--border-strong)] bg-[var(--bg-ground)]/45 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--text-primary)]">
-                  {card.badge} · {card.step}
+                  {card.badge}
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  {isCenter ? 'Active' : 'Select'}
+                  {card.step}
                 </span>
               </div>
 

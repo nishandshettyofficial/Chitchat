@@ -23,6 +23,7 @@ export default function HomePage() {
   const [ttl, setTtl] = useState<RoomTtlMinutes>(60);
   const [e2ee, setE2ee] = useState(true);
   const [codeChars, setCodeChars] = useState<string[]>(['', '', '', '', '', '']);
+  const [activeCard, setActiveCard] = useState(0);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const slotRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -30,10 +31,6 @@ export default function HomePage() {
   const joinCode = codeChars.every((c) => c.length === 1)
     ? `${codeChars.slice(0, 3).join('')}-${codeChars.slice(3).join('')}`
     : '';
-
-  function focusJoinInput() {
-    slotRefs.current[0]?.focus();
-  }
 
   function handleSlotChange(index: number, value: string) {
     setError(null);
@@ -117,10 +114,7 @@ export default function HomePage() {
 
       <CardNav
         onToggleTheme={toggleTheme}
-        onQuickCreate={(selectedTtl) => createWithOptions(selectedTtl, e2ee)}
-        onSwitchToCreate={() => createWithOptions(ttl, e2ee)}
-        onSwitchToJoin={focusJoinInput}
-        creating={creating}
+        onSelectCard={(idx) => setActiveCard(idx)}
       />
 
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-8">
@@ -206,7 +200,7 @@ export default function HomePage() {
                         onChange={(e) => handleSlotChange(idx, e.target.value)}
                         onKeyDown={(e) => handleSlotKeyDown(idx, e)}
                         maxLength={6}
-                        placeholder="·"
+                        placeholder="_"
                         className="font-mono h-10 w-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-center text-sm font-semibold uppercase text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none sm:w-9"
                       />
                       {idx === 2 && (
@@ -236,7 +230,7 @@ export default function HomePage() {
 
           {/* Right column: Floating Reflective Card Fan */}
           <section className="lg:col-span-6">
-            <InfoFlashcards />
+            <InfoFlashcards activeIndex={activeCard} onChangeIndex={setActiveCard} />
           </section>
         </div>
       </main>

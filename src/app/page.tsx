@@ -130,7 +130,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            {/* Create Room — clean open layout */}
+            {/* Create Room — signature cobalt accent + clean pill controls */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 p-1">
@@ -141,7 +141,7 @@ export default function HomePage() {
                       onClick={() => setTtl(opt.value)}
                       className={`rounded-full px-3 py-1 text-xs transition-colors duration-150 ${
                         ttl === opt.value
-                          ? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                          ? 'bg-[var(--accent-dim)] font-medium text-[var(--accent)]'
                           : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                       }`}
                     >
@@ -155,7 +155,7 @@ export default function HomePage() {
                   onClick={() => setE2ee((prev) => !prev)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-150 ${
                     e2ee
-                      ? 'border-[var(--border-strong)] bg-[var(--bg-surface)] font-medium text-[var(--text-primary)]'
+                      ? 'border-[var(--accent)]/40 bg-[var(--accent-dim)] font-medium text-[var(--accent)]'
                       : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                   }`}
                 >
@@ -168,7 +168,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => createWithOptions(ttl, e2ee)}
                 disabled={creating}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-4 py-3.5 text-sm font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white shadow-lg shadow-blue-500/20 transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
               >
                 <span>{creating ? 'Creating room...' : 'Create Room'}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -182,9 +182,9 @@ export default function HomePage() {
               <div className="h-px flex-1 bg-[var(--border-subtle)]" />
             </div>
 
-            {/* Join Now — unique 6-slot code bar */}
+            {/* Join Now — sleek underline code slots inside Liquid Glass pill */}
             <form onSubmit={handleJoinRoom} className="space-y-2.5">
-              <div className="liquid-glass flex flex-wrap items-center justify-between gap-2 rounded-2xl p-2.5">
+              <div className="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-full px-4 py-2">
                 <div className="flex items-center gap-1.5">
                   {codeChars.map((char, idx) => (
                     <div key={idx} className="flex items-center gap-1.5">
@@ -200,8 +200,8 @@ export default function HomePage() {
                         onChange={(e) => handleSlotChange(idx, e.target.value)}
                         onKeyDown={(e) => handleSlotKeyDown(idx, e)}
                         maxLength={6}
-                        placeholder="_"
-                        className="font-mono h-10 w-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 text-center text-sm font-semibold uppercase text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none sm:w-9"
+                        placeholder="·"
+                        className="font-mono h-8 w-7 border-b-2 border-[var(--border-strong)] bg-transparent text-center text-sm font-semibold uppercase text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none sm:w-8"
                       />
                       {idx === 2 && (
                         <span className="text-xs text-[var(--text-muted)] select-none">-</span>
@@ -213,7 +213,7 @@ export default function HomePage() {
                 <button
                   type="submit"
                   aria-label="Join room"
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--text-primary)] hover:text-[var(--bg-ground)] sm:flex-initial"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:border-[var(--accent)] hover:text-[var(--accent)] sm:flex-initial"
                 >
                   Join Now
                   <ArrowRight className="h-3.5 w-3.5" />

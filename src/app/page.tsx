@@ -69,6 +69,7 @@ export default function HomePage() {
       {theme === 'dark' && <SideRays />}
 
       <CardNav
+        activeMode={mode}
         onToggleTheme={toggleTheme}
         onQuickCreate={(selectedTtl) => createWithOptions(selectedTtl, e2ee)}
         onSwitchToCreate={() => setMode('create')}

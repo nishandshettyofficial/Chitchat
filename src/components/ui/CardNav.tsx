@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Lock } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { RoomTtlMinutes } from '@/lib/types';
 
 export interface CardNavAction {
@@ -17,6 +17,7 @@ export interface CardNavItem {
 }
 
 interface CardNavProps {
+  activeMode: 'create' | 'join';
   onToggleTheme: () => void;
   onQuickCreate: (ttl: RoomTtlMinutes) => void;
   onSwitchToCreate: () => void;
@@ -25,6 +26,7 @@ interface CardNavProps {
 }
 
 export function CardNav({
+  activeMode,
   onToggleTheme,
   onQuickCreate,
   onSwitchToCreate,
@@ -106,9 +108,13 @@ export function CardNav({
 
   return (
     <header className="relative z-30 px-4 pt-5 sm:px-6">
-      <div className="liquid-glass mx-auto max-w-3xl overflow-hidden rounded-2xl transition-[border-radius] duration-300 ease-out">
-        {/* Top Floating Island Bar */}
-        <div className="flex h-13 items-center justify-between gap-3 px-3 sm:px-4">
+      <div
+        className={`liquid-glass mx-auto max-w-3xl overflow-hidden transition-[border-radius] duration-300 ease-out ${
+          open ? 'rounded-2xl' : 'rounded-full'
+        }`}
+      >
+        {/* Liquid Glass Capsule Bar */}
+        <div className="flex h-13 items-center justify-between gap-3 px-2.5 sm:px-3">
           {/* Left: Menu trigger + stealth ChitChat theme toggle */}
           <div className="flex items-center gap-2.5">
             <button
@@ -116,7 +122,7 @@ export function CardNav({
               onClick={() => setOpen((prev) => !prev)}
               aria-expanded={open}
               aria-label={open ? 'Close navigation' : 'Open navigation'}
-              className="flex h-8 w-8 flex-col items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 transition-colors duration-150 hover:border-[var(--border-strong)]"
+              className="flex h-8 w-8 flex-col items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 transition-colors duration-150 hover:border-[var(--border-strong)]"
             >
               <span
                 className={`block h-[1.5px] w-3.5 bg-[var(--text-primary)] transition-transform duration-200 ease-out ${
@@ -140,15 +146,19 @@ export function CardNav({
             </button>
           </div>
 
-          {/* Center: Clean inline navigation pills */}
-          <nav className="hidden items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-ground)]/40 p-1 sm:flex">
+          {/* Center: Mode-synced pill navigation */}
+          <nav className="hidden items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-ground)]/45 p-1 sm:flex">
             <button
               type="button"
               onClick={() => {
                 setOpen(false);
                 onSwitchToCreate();
               }}
-              className="rounded-lg px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                !open && activeMode === 'create'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
             >
               Create
             </button>
@@ -158,39 +168,37 @@ export function CardNav({
                 setOpen(false);
                 onSwitchToJoin();
               }}
-              className="rounded-lg px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                !open && activeMode === 'join'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+              }`}
             >
               Join
             </button>
             <button
               type="button"
               onClick={() => setOpen((prev) => !prev)}
-              className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors duration-150 ${
+              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
                 open
                   ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               Explore
             </button>
           </nav>
 
-          {/* Right: Crisp E2EE badge + New Room CTA */}
-          <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)]/35 px-2 py-1 text-[11px] text-[var(--text-muted)] md:inline-flex">
-              <Lock className="h-3 w-3" />
-              E2EE
-            </span>
-            <button
-              type="button"
-              disabled={creating}
-              onClick={() => onQuickCreate(60)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--text-primary)] px-3.5 py-1.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
-            >
-              <span>{creating ? 'Creating...' : 'New Room'}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          {/* Right: Crisp capsule CTA */}
+          <button
+            type="button"
+            disabled={creating}
+            onClick={() => onQuickCreate(60)}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-1.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+          >
+            <span>{creating ? 'Creating...' : 'New Room'}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
         </div>
 
         {/* Expanding Reflective Card Drawer */}

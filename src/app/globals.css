@@ -47,6 +47,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+[data-theme="light"] body {
+  background-color: var(--bg-ground);
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
 .font-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

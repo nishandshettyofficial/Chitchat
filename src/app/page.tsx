@@ -84,7 +84,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[var(--bg-ground)]">
+    <div className="relative flex min-h-screen flex-col justify-between overflow-hidden">
       {theme === 'dark' && <SideRays />}
 
       {/* Top-left wordmark doubles as stealth Day/Dark toggle */}

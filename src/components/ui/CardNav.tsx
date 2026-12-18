@@ -19,13 +19,13 @@ const MENU_CARDS = [
     tag: '02 · EPHEMERAL',
     title: 'Zero Database',
     description:
-      'Messages, Q&A, polls, and doodles live strictly in server RAM until expiry or Nuke.',
+      'Messages, polls, and doodles live strictly in server RAM until expiry or Burn.',
   },
   {
     tag: '03 · TOOLS',
     title: 'Built for Groups',
     description:
-      'Switch between live chat, upvoted Q&A, instant polls, and a shared doodle canvas.',
+      'Switch between live chat, instant polls, and a shared doodle canvas.',
   },
 ];
 

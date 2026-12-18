@@ -30,9 +30,9 @@ const CARDS: FlashcardItem[] = [
   {
     step: '03',
     badge: 'Tools',
-    title: 'Chat, Q&A, polls & doodle',
+    title: 'Chat, polls & doodle',
     description:
-      'Switch between live encrypted chat, upvoted Q&A, instant polls, and a shared canvas.',
+      'Switch between live encrypted chat, instant polls, and a shared canvas.',
     detail: 'Privacy Blur hides the screen when you switch tabs.',
   },
 ];

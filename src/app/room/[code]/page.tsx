@@ -12,7 +12,6 @@ import {
   Eye,
   EyeOff,
   Flame,
-  HelpCircle,
   Lock,
   MessageSquare,
   PenTool,
@@ -21,20 +20,18 @@ import {
 import { ChatTab } from '@/components/room/ChatTab';
 import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
-import { QaTab } from '@/components/room/QaTab';
 import { AvatarBadge, AvatarId, IdentityPicker } from '@/components/ui/AvatarBadge';
 import { SideRays } from '@/components/ui/SideRays';
 import { SpecularButton } from '@/components/ui/SpecularButton';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { deriveRoomKeyFromCode } from '@/lib/crypto';
 import { getSocket } from '@/lib/socket';
-import type { ChatMessage, DoodleStroke, Participant, PollItem, QaItem, RoomSnapshot } from '@/lib/types';
+import type { ChatMessage, DoodleStroke, Participant, PollItem, RoomSnapshot } from '@/lib/types';
 
-type TabKey = 'chat' | 'qa' | 'polls' | 'doodle';
+type TabKey = 'chat' | 'polls' | 'doodle';
 
 const CHANNELS: { id: TabKey; label: string; icon: typeof MessageSquare }[] = [
   { id: 'chat', label: 'Chat', icon: MessageSquare },
-  { id: 'qa', label: 'Q&A', icon: HelpCircle },
   { id: 'polls', label: 'Polls', icon: BarChart3 },
   { id: 'doodle', label: 'Doodle', icon: PenTool },
 ];
@@ -191,16 +188,6 @@ export default function RoomPage() {
       });
     };
 
-    const onQaAdded = (item: QaItem) => {
-      setRoom((prev) => (prev ? { ...prev, qaItems: [...prev.qaItems, item] } : prev));
-    };
-
-    const onQaUpdated = (item: QaItem) => {
-      setRoom((prev) =>
-        prev ? { ...prev, qaItems: prev.qaItems.map((q) => (q.id === item.id ? item : q)) } : prev
-      );
-    };
-
     const onPollCreated = (poll: PollItem) => {
       setRoom((prev) => (prev ? { ...prev, polls: [poll, ...prev.polls] } : prev));
     };
@@ -244,8 +231,6 @@ export default function RoomPage() {
     socket.on('message_updated', onMessageUpdated);
     socket.on('message_burned', onMessageBurned);
     socket.on('peer_typing', onPeerTyping);
-    socket.on('qa_added', onQaAdded);
-    socket.on('qa_updated', onQaUpdated);
     socket.on('poll_created', onPollCreated);
     socket.on('poll_updated', onPollUpdated);
     socket.on('doodle_stroke', onDoodleStroke);
@@ -260,8 +245,6 @@ export default function RoomPage() {
       socket.off('message_updated', onMessageUpdated);
       socket.off('message_burned', onMessageBurned);
       socket.off('peer_typing', onPeerTyping);
-      socket.off('qa_added', onQaAdded);
-      socket.off('qa_updated', onQaUpdated);
       socket.off('poll_created', onPollCreated);
       socket.off('poll_updated', onPollUpdated);
       socket.off('doodle_stroke', onDoodleStroke);
@@ -424,7 +407,6 @@ export default function RoomPage() {
   const socket = getSocket();
   const counts: Record<TabKey, number> = {
     chat: room.messages.length,
-    qa: room.qaItems.length,
     polls: room.polls.length,
     doodle: 0,
   };
@@ -606,18 +588,6 @@ export default function RoomPage() {
               />
             )}
 
-            {activeTab === 'qa' && (
-              <QaTab
-                items={room.qaItems}
-                myId={me.id}
-                e2ee={room.e2ee}
-                e2eeKey={e2eeKey}
-                onAdd={(payload) => socket.emit('qa_add', payload)}
-                onUpvote={(qaId) => socket.emit('qa_upvote', { qaId })}
-                onAnswer={(qaId, payload) => socket.emit('qa_answer', { qaId, ...payload })}
-              />
-            )}
-
             {activeTab === 'polls' && (
               <PollsTab
                 polls={room.polls}
@@ -727,7 +697,7 @@ export default function RoomPage() {
                 Burn this room?
               </h2>
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                This will wipe all messages, Q&amp;A, polls, and doodles for everyone immediately.
+                This will wipe all messages, polls, and doodles for everyone immediately.
               </p>
             </div>
 

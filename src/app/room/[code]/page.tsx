@@ -21,6 +21,7 @@ import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
 import { AvatarBadge, AvatarId, IdentityPicker } from '@/components/ui/AvatarBadge';
 import { LiveFire } from '@/components/ui/LiveFire';
+import { PaperBurnOverlay } from '@/components/ui/PaperBurnOverlay';
 import { SideRays } from '@/components/ui/SideRays';
 import { SpecularButton } from '@/components/ui/SpecularButton';
 import { useTheme } from '@/components/ui/ThemeToggle';
@@ -224,9 +225,6 @@ export default function RoomPage() {
         sessionStorage.removeItem(`chitchat-key-${roomCode}`);
         sessionStorage.removeItem(`chitchat-host-${roomCode}`);
       } catch {}
-      setTimeout(() => {
-        router.push('/');
-      }, 1800);
     };
 
     const onRoomExpired = () => {
@@ -423,11 +421,7 @@ export default function RoomPage() {
       {theme === 'dark' && <SideRays opacity={0.6} />}
 
       {/* Top Floating Liquid Glass Capsule Navbar */}
-      <header
-        className={`relative z-30 px-4 pt-4 transition-[opacity,transform,filter] duration-[1500ms] ease-in sm:px-6 ${
-          isBurning ? 'pointer-events-none -translate-y-2 scale-[0.98] opacity-0 blur-sm' : ''
-        }`}
-      >
+      <header className={`relative z-30 px-4 pt-4 sm:px-6 ${isBurning ? 'pointer-events-none' : ''}`}>
         <div className="liquid-glass mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl px-3.5 py-2 sm:rounded-full sm:px-5">
           {/* Left: Stealth ChitChat toggle + Room Code + Timer */}
           <div className="flex items-center gap-3">
@@ -564,8 +558,8 @@ export default function RoomPage() {
 
       {/* Centered Floating Glass Room Workspace + Right People Rail */}
       <main
-        className={`relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-4 px-4 py-4 transition-[opacity,transform,filter] duration-[1500ms] ease-in sm:px-6 ${
-          isBurning ? 'pointer-events-none scale-[0.96] opacity-0 blur-md' : ''
+        className={`relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-4 px-4 py-4 sm:px-6 ${
+          isBurning ? 'pointer-events-none' : ''
         }`}
       >
         <div className="apple-glass-elevated relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
@@ -729,24 +723,8 @@ export default function RoomPage() {
         </div>
       )}
 
-      {/* Slow Burn Exit Transition Overlay */}
-      {isBurning && (
-        <div
-          className="animate-burn-rise fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 px-6 text-center"
-          style={{
-            background:
-              'radial-gradient(circle at 50% 85%, rgba(255, 90, 31, 0.28) 0%, rgba(16, 8, 5, 0.92) 55%, rgba(0, 0, 0, 0.98) 100%)',
-          }}
-        >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#ff5a1f]/50 bg-[#ff5a1f]/20">
-            <LiveFire size={44} />
-          </div>
-          <div className="space-y-1">
-            <p className="text-base font-semibold text-white">Burning room...</p>
-            <p className="text-xs text-white/65">Wiping everything from memory.</p>
-          </div>
-        </div>
-      )}
+      {/* Paper-Burn Diagonal WebGL Transition Overlay (bottom-left to top-right) */}
+      {isBurning && <PaperBurnOverlay onComplete={() => router.push('/')} />}
     </div>
   );
 }

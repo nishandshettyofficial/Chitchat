@@ -12,6 +12,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  LogOut,
   MessageSquare,
   PenTool,
   Users,
@@ -558,7 +559,7 @@ export default function RoomPage() {
               {privacyBlur ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </button>
 
-            {me.isHost && (
+            {me.isHost ? (
               <SpecularButton
                 onClick={() => setConfirmNuke(true)}
                 className="h-8 text-[var(--text-primary)]"
@@ -566,6 +567,22 @@ export default function RoomPage() {
                 <LiveFire size={18} />
                 <span>Burn</span>
               </SpecularButton>
+            ) : (
+              <button
+                type="button"
+                onClick={async () => {
+                  await sendRoomAction({ action: 'leave' });
+                  try {
+                    sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
+                    sessionStorage.removeItem(`chitchat-key-${roomCode}`);
+                  } catch {}
+                  router.push('/');
+                }}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Exit</span>
+              </button>
             )}
           </div>
         </div>

@@ -402,6 +402,13 @@ export async function handleServerlessAction(
     return { ok: true, room: toSnapshot(room) };
   }
 
+  if (action === 'leave') {
+    room.participants = room.participants.filter((p) => p.id !== clientId);
+    delete room.typing[clientId];
+    await writeRawRoom(room);
+    return { ok: true, left: true };
+  }
+
   if (action === 'burn') {
     const hostToken = typeof body.hostToken === 'string' ? body.hostToken : '';
     if (!sender.isHost && hostToken !== room.hostToken) {

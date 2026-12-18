@@ -30,6 +30,12 @@ export async function generateRoomKey(): Promise<string> {
   return toBase64Url(raw);
 }
 
+export async function deriveRoomKeyFromCode(code: string): Promise<string> {
+  const encoded = new TextEncoder().encode(`chitchat-e2ee:${code.trim()}`);
+  const digest = await crypto.subtle.digest('SHA-256', encoded);
+  return toBase64Url(new Uint8Array(digest));
+}
+
 export async function encryptText(
   plaintext: string,
   base64Key: string

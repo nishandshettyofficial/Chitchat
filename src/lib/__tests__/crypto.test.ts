@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateRoomKey, encryptText, decryptText } from '../crypto';
+import { generateRoomKey, deriveRoomKeyFromCode, encryptText, decryptText } from '../crypto';
 
 describe('E2EE Web Crypto helpers', () => {
   it('generates a 32-byte URL-safe key and round-trips plaintext', async () => {
@@ -20,5 +20,14 @@ describe('E2EE Web Crypto helpers', () => {
 
     await expect(decryptText(ciphertext, iv, key2)).rejects.toThrow();
     await expect(decryptText(ciphertext, iv, 'bad-key')).rejects.toThrow();
+  });
+
+  it('derives a deterministic 32-byte key from a room code for code-only joins', async () => {
+    const k1 = await deriveRoomKeyFromCode('502-199');
+    const k2 = await deriveRoomKeyFromCode('502-199');
+    expect(k1).toBe(k2);
+
+    const { ciphertext, iv } = await encryptText('hello from code join', k1);
+    expect(await decryptText(ciphertext, iv, k2)).toBe('hello from code join');
   });
 });

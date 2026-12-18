@@ -25,6 +25,7 @@ import { QaTab } from '@/components/room/QaTab';
 import { AvatarBadge, AvatarId, IdentityPicker } from '@/components/ui/AvatarBadge';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
+import { deriveRoomKeyFromCode } from '@/lib/crypto';
 import { getSocket } from '@/lib/socket';
 import type { ChatMessage, DoodleStroke, Participant, PollItem, QaItem, RoomSnapshot } from '@/lib/types';
 
@@ -71,9 +72,36 @@ export default function RoomPage() {
   const [nameError, setNameError] = useState<string | null>(null);
 
   useEffect(() => {
-    setShareUrl(window.location.href);
+    let active = true;
     const match = window.location.hash.match(/k=([^&]+)/);
-    setE2eeKey(match ? match[1] : null);
+    let initialKey = match ? match[1] : null;
+
+    if (!initialKey && roomCode) {
+      try {
+        initialKey = sessionStorage.getItem(`chitchat-key-${roomCode}`);
+      } catch {}
+    }
+
+    if (initialKey) {
+      setE2eeKey(initialKey);
+      if (!match && roomCode) {
+        window.history.replaceState(null, '', `${window.location.pathname}#k=${initialKey}`);
+      }
+      setShareUrl(window.location.href);
+    } else if (roomCode) {
+      deriveRoomKeyFromCode(roomCode)
+        .then((derived) => {
+          if (!active) return;
+          setE2eeKey(derived);
+          window.history.replaceState(null, '', `${window.location.pathname}#k=${derived}`);
+          setShareUrl(window.location.href);
+        })
+        .catch(() => {
+          if (active) setShareUrl(window.location.href);
+        });
+    } else {
+      setShareUrl(window.location.href);
+    }
 
     if (roomCode) {
       try {
@@ -91,6 +119,9 @@ export default function RoomPage() {
       }
     }
     setProfileLoaded(true);
+    return () => {
+      active = false;
+    };
   }, [roomCode]);
 
   useEffect(() => {

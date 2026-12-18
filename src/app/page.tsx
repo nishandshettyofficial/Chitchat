@@ -7,7 +7,7 @@ import { CardNav } from '@/components/ui/CardNav';
 import { InfoFlashcards } from '@/components/ui/InfoFlashcards';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
-import { generateRoomKey } from '@/lib/crypto';
+import { deriveRoomKeyFromCode } from '@/lib/crypto';
 import { getSocket } from '@/lib/socket';
 import type { RoomTtlMinutes } from '@/lib/types';
 
@@ -38,24 +38,33 @@ export default function HomePage() {
     setCreating(true);
     try {
       const socket = getSocket();
-      const key = selectedE2ee ? await generateRoomKey() : null;
 
       socket.emit(
         'create_room',
         { ttlMinutes: selectedTtl, e2ee: selectedE2ee },
-        (res: { ok: boolean; code?: string; error?: string }) => {
+        async (res: { ok: boolean; code?: string; error?: string }) => {
           setCreating(false);
           if (!res?.ok || !res.code) {
             setError(res?.error ?? 'Could not create room');
             return;
           }
-          const target = key ? `/room/${res.code}#k=${key}` : `/room/${res.code}`;
-          router.push(target);
+          try {
+            const key = selectedE2ee ? await deriveRoomKeyFromCode(res.code) : null;
+            if (key) {
+              try {
+                sessionStorage.setItem(`chitchat-key-${res.code}`, key);
+              } catch {}
+            }
+            const target = key ? `/room/${res.code}#k=${key}` : `/room/${res.code}`;
+            router.push(target);
+          } catch {
+            setError('Failed to initialize encryption key');
+          }
         }
       );
     } catch {
       setCreating(false);
-      setError('Failed to initialize encryption key');
+      setError('Failed to create room');
     }
   }
 

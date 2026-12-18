@@ -17,7 +17,6 @@ export interface CardNavItem {
 }
 
 interface CardNavProps {
-  activeMode: 'create' | 'join';
   onToggleTheme: () => void;
   onQuickCreate: (ttl: RoomTtlMinutes) => void;
   onSwitchToCreate: () => void;
@@ -26,7 +25,6 @@ interface CardNavProps {
 }
 
 export function CardNav({
-  activeMode,
   onToggleTheme,
   onQuickCreate,
   onSwitchToCreate,
@@ -154,11 +152,7 @@ export function CardNav({
                 setOpen(false);
                 onSwitchToCreate();
               }}
-              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
-                !open && activeMode === 'create'
-                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
+              className="rounded-full px-3.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
             >
               Create
             </button>
@@ -168,11 +162,7 @@ export function CardNav({
                 setOpen(false);
                 onSwitchToJoin();
               }}
-              className={`rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
-                !open && activeMode === 'join'
-                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-              }`}
+              className="rounded-full px-3.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
             >
               Join
             </button>

@@ -20,12 +20,15 @@ const TTL_OPTIONS: { label: string; value: RoomTtlMinutes }[] = [
 export default function HomePage() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
-  const [mode, setMode] = useState<'create' | 'join'>('create');
   const [ttl, setTtl] = useState<RoomTtlMinutes>(60);
   const [e2ee, setE2ee] = useState(true);
   const [joinCode, setJoinCode] = useState('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function focusJoinInput() {
+    document.getElementById('join-code-input')?.focus();
+  }
 
   async function createWithOptions(selectedTtl: RoomTtlMinutes, selectedE2ee: boolean) {
     setError(null);
@@ -69,11 +72,10 @@ export default function HomePage() {
       {theme === 'dark' && <SideRays />}
 
       <CardNav
-        activeMode={mode}
         onToggleTheme={toggleTheme}
         onQuickCreate={(selectedTtl) => createWithOptions(selectedTtl, e2ee)}
-        onSwitchToCreate={() => setMode('create')}
-        onSwitchToJoin={() => setMode('join')}
+        onSwitchToCreate={() => createWithOptions(ttl, e2ee)}
+        onSwitchToJoin={focusJoinInput}
         creating={creating}
       />
 
@@ -90,111 +92,80 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="apple-glass-elevated overflow-hidden rounded-xl">
-              <div className="grid grid-cols-2 border-b border-[var(--border-subtle)] bg-[var(--bg-ground)]/40 p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('create');
-                    setError(null);
-                  }}
-                  className={`rounded-lg py-2 text-xs font-medium transition-colors duration-150 ${
-                    mode === 'create'
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                  }`}
-                >
-                  New Room
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('join');
-                    setError(null);
-                  }}
-                  className={`rounded-lg py-2 text-xs font-medium transition-colors duration-150 ${
-                    mode === 'join'
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                  }`}
-                >
-                  Join with Code
-                </button>
-              </div>
-
-              {mode === 'create' ? (
-                <div className="space-y-4 p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)]/50 p-1">
-                      {TTL_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          onClick={() => setTtl(opt.value)}
-                          className={`rounded-md px-2.5 py-1 text-xs transition-colors duration-150 ${
-                            ttl === opt.value
-                              ? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-                              : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => setE2ee((prev) => !prev)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors duration-150 ${
-                        e2ee
-                          ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
-                          : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      <Lock className="h-3.5 w-3.5" />
-                      {e2ee ? 'Encrypted' : 'Standard'}
-                    </button>
+            <div className="apple-glass-elevated divide-y divide-[var(--border-subtle)] overflow-hidden rounded-xl">
+              {/* Create Room */}
+              <div className="space-y-3.5 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)]/50 p-1">
+                    {TTL_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setTtl(opt.value)}
+                        className={`rounded-md px-2.5 py-1 text-xs transition-colors duration-150 ${
+                          ttl === opt.value
+                            ? 'bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                            : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => createWithOptions(ttl, e2ee)}
-                    disabled={creating}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+                    onClick={() => setE2ee((prev) => !prev)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs transition-colors duration-150 ${
+                      e2ee
+                        ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
+                        : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+                    }`}
                   >
-                    <span>{creating ? 'Creating room...' : 'Create Room'}</span>
+                    <Lock className="h-3.5 w-3.5" />
+                    {e2ee ? 'Encrypted' : 'Standard'}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => createWithOptions(ttl, e2ee)}
+                  disabled={creating}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-4 py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+                >
+                  <span>{creating ? 'Creating room...' : 'Create Room'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Join Room — always visible */}
+              <form onSubmit={handleJoinRoom} className="bg-[var(--bg-ground)]/35 p-4">
+                <div className="flex gap-2">
+                  <input
+                    id="join-code-input"
+                    type="text"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                    placeholder="Have a code? Enter it here (e.g. X9K-42M)"
+                    maxLength={10}
+                    className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Join room"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--text-primary)] hover:text-[var(--bg-ground)]"
+                  >
+                    Join
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
-              ) : (
-                <form onSubmit={handleJoinRoom} className="p-5">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={joinCode}
-                      onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                      placeholder="Enter code (e.g. X9K-42M)"
-                      maxLength={10}
-                      autoFocus
-                      className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-ground)]/60 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--text-primary)] focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      aria-label="Join room"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text-primary)] px-5 py-2.5 text-sm font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90"
-                    >
-                      Enter
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </form>
-              )}
 
-              {error && (
-                <p className="px-5 pb-4 text-xs text-[var(--danger)]" role="alert">
-                  {error}
-                </p>
-              )}
+                {error && (
+                  <p className="mt-2.5 text-xs text-[var(--danger)]" role="alert">
+                    {error}
+                  </p>
+                )}
+              </form>
             </div>
           </section>
 

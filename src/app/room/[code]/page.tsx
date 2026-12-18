@@ -136,12 +136,18 @@ export default function RoomPage() {
     if (!roomCode || !readyToJoin) return;
     const socket = getSocket();
 
+    let hostToken: string | undefined;
+    try {
+      hostToken = sessionStorage.getItem(`chitchat-host-${roomCode}`) ?? undefined;
+    } catch {}
+
     socket.emit(
       'join_room',
       {
         code: roomCode,
         codename: draftName.trim(),
         avatar: draftAvatar,
+        hostToken,
       },
       (res: { ok: true; room: RoomSnapshot; participant: Participant } | { ok: false; error: string }) => {
         if (!res.ok) {
@@ -216,6 +222,7 @@ export default function RoomPage() {
       try {
         sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
         sessionStorage.removeItem(`chitchat-key-${roomCode}`);
+        sessionStorage.removeItem(`chitchat-host-${roomCode}`);
       } catch {}
       setTimeout(() => {
         router.push('/');

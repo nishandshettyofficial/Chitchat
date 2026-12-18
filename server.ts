@@ -34,22 +34,23 @@ app.prepare().then(() => {
       'create_room',
       (
         payload: { ttlMinutes?: RoomTtlMinutes; e2ee?: boolean },
-        ack?: (res: { ok: boolean; code?: string; error?: string }) => void
+        ack?: (res: { ok: boolean; code?: string; hostToken?: string; error?: string }) => void
       ) => {
         const ttl = payload?.ttlMinutes;
         const validTtl: RoomTtlMinutes = ttl === 15 || ttl === 60 || ttl === 1440 ? ttl : 60;
         const room = roomManager.createRoom({
           ttlMinutes: validTtl,
           e2ee: Boolean(payload?.e2ee),
+          requireHostToken: true,
         });
-        ack?.({ ok: true, code: room.code });
+        ack?.({ ok: true, code: room.code, hostToken: room.hostToken });
       }
     );
 
     socket.on(
       'join_room',
       (
-        payload: { code: string; codename?: string; avatar?: string },
+        payload: { code: string; codename?: string; avatar?: string; hostToken?: string },
         ack?: (res: ReturnType<RoomManager['joinRoom']>) => void
       ) => {
         if (!payload?.code || typeof payload.code !== 'string') {
@@ -59,6 +60,7 @@ app.prepare().then(() => {
         const result = roomManager.joinRoom(payload.code, socket.id, {
           codename: typeof payload.codename === 'string' ? payload.codename : undefined,
           avatar: typeof payload.avatar === 'string' ? payload.avatar : undefined,
+          hostToken: typeof payload.hostToken === 'string' ? payload.hostToken : undefined,
         });
         if (!result.ok) {
           ack?.(result);

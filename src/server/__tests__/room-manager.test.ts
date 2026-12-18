@@ -126,4 +126,27 @@ describe('RoomManager', () => {
       expect(res.participant.avatar).toBe('fox');
     }
   });
+
+  it('restricts host status and burn permission strictly to the room creator via hostToken', () => {
+    const created = manager.createRoom({ ttlMinutes: 15, e2ee: true, requireHostToken: true });
+
+    // Guest joins first without hostToken
+    const guest = manager.joinRoom(created.code, 'sock-guest', { codename: 'Guest' });
+    expect(guest.ok).toBe(true);
+    if (guest.ok) {
+      expect(guest.participant.isHost).toBe(false);
+    }
+    expect(manager.nukeRoom(created.code, 'sock-guest')).toBe(false);
+
+    // Creator joins with hostToken
+    const host = manager.joinRoom(created.code, 'sock-host', {
+      codename: 'Creator',
+      hostToken: created.hostToken,
+    });
+    expect(host.ok).toBe(true);
+    if (host.ok) {
+      expect(host.participant.isHost).toBe(true);
+    }
+    expect(manager.nukeRoom(created.code, 'sock-host')).toBe(true);
+  });
 });

@@ -115,7 +115,18 @@ export function DoodleTab({ strokes, onStroke, onUndo, onClear }: DoodleTabProps
   function handleSavePng() {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const url = canvas.toDataURL('image/png');
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const exportCtx = exportCanvas.getContext('2d');
+    if (!exportCtx) return;
+
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    exportCtx.fillStyle = isLight ? '#ffffff' : '#0d0f13';
+    exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    exportCtx.drawImage(canvas, 0, 0);
+
+    const url = exportCanvas.toDataURL('image/png');
     const link = document.createElement('a');
     link.href = url;
     link.download = `chitchat-doodle-${Date.now()}.png`;

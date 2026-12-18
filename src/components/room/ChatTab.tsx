@@ -371,7 +371,7 @@ export function ChatTab({
       >
         <div ref={emojiPickerRef} className="relative">
           {showEmojiPicker && (
-            <div className="absolute bottom-full left-0 z-40 mb-3 overflow-hidden rounded-2xl border border-[var(--border-strong)] shadow-2xl">
+            <div className="absolute bottom-full left-0 z-40 mb-3 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-[var(--border-strong)] shadow-2xl">
               <EmojiPicker
                 theme={theme === 'dark' ? Theme.DARK : Theme.LIGHT}
                 onEmojiClick={(emojiData) => insertEmoji(emojiData.emoji)}

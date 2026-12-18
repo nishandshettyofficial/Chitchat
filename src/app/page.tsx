@@ -42,11 +42,16 @@ export default function HomePage() {
       socket.emit(
         'create_room',
         { ttlMinutes: selectedTtl, e2ee: selectedE2ee },
-        async (res: { ok: boolean; code?: string; error?: string }) => {
+        async (res: { ok: boolean; code?: string; hostToken?: string; error?: string }) => {
           setCreating(false);
           if (!res?.ok || !res.code) {
             setError(res?.error ?? 'Could not create room');
             return;
+          }
+          if (res.hostToken) {
+            try {
+              sessionStorage.setItem(`chitchat-host-${res.code}`, res.hostToken);
+            } catch {}
           }
           try {
             const key = selectedE2ee ? await deriveRoomKeyFromCode(res.code) : null;

@@ -18,6 +18,8 @@ const MAX_DOODLES_PER_ROOM = 300;
 const MAX_TEXT_LENGTH = 4000;
 
 interface InternalRoom extends RoomInfo {
+  hostToken: string;
+  requireHostToken: boolean;
   participants: Map<string, Participant>;
   messages: ChatMessage[];
   qaItems: QaItem[];
@@ -68,11 +70,16 @@ export class RoomManager {
     this.rooms.delete(code);
   }
 
-  createRoom(options: { ttlMinutes: RoomTtlMinutes; e2ee: boolean }): RoomInfo {
+  createRoom(options: {
+    ttlMinutes: RoomTtlMinutes;
+    e2ee: boolean;
+    requireHostToken?: boolean;
+  }): RoomInfo & { hostToken: string } {
     const code = this.generateCode();
     const createdAt = Date.now();
     const ttlMs = options.ttlMinutes * 60 * 1000;
     const expiresAt = createdAt + ttlMs;
+    const hostToken = crypto.randomBytes(16).toString('hex');
 
     const roomTimer = setTimeout(() => {
       this.deleteRoomInternal(code);
@@ -84,6 +91,8 @@ export class RoomManager {
       e2ee: options.e2ee,
       createdAt,
       expiresAt,
+      hostToken,
+      requireHostToken: Boolean(options.requireHostToken),
       participants: new Map(),
       messages: [],
       qaItems: [],
@@ -94,7 +103,7 @@ export class RoomManager {
     };
 
     this.rooms.set(code, room);
-    return { code, e2ee: room.e2ee, createdAt, expiresAt };
+    return { code, e2ee: room.e2ee, createdAt, expiresAt, hostToken };
   }
 
   getRoomSnapshot(code: string): RoomSnapshot | null {
@@ -120,7 +129,7 @@ export class RoomManager {
   joinRoom(
     rawCode: string,
     socketId: string,
-    profile?: { codename?: string; avatar?: string }
+    profile?: { codename?: string; avatar?: string; hostToken?: string }
   ): { ok: true; room: RoomSnapshot; participant: Participant } | { ok: false; error: string } {
     const code = this.normalizeCode(rawCode);
     const room = this.rooms.get(code);
@@ -144,7 +153,9 @@ export class RoomManager {
         ? profile.avatar
         : undefined;
 
-    const isHost = room.participants.size === 0;
+    const isHost = room.requireHostToken
+      ? Boolean(profile?.hostToken && profile.hostToken === room.hostToken)
+      : room.participants.size === 0;
     const participant: Participant = {
       id: socketId,
       codename: customName || generated.codename,
@@ -167,7 +178,7 @@ export class RoomManager {
     const leaving = room.participants.get(socketId);
     room.participants.delete(socketId);
 
-    if (leaving?.isHost && room.participants.size > 0) {
+    if (!room.requireHostToken && leaving?.isHost && room.participants.size > 0) {
       const nextHost = room.participants.values().next().value;
       if (nextHost) nextHost.isHost = true;
     }

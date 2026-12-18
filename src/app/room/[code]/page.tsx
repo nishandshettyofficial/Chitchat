@@ -104,8 +104,10 @@ export default function RoomPage() {
       setShareUrl(window.location.href);
     }
 
+    let hasLocalMeta = false;
     if (roomCode) {
       try {
+        hasLocalMeta = Boolean(sessionStorage.getItem(`chitzi-meta-${roomCode}`));
         const raw = sessionStorage.getItem(`chitzi-profile-${roomCode}`);
         if (raw) {
           const parsed = JSON.parse(raw) as { codename?: string; avatar?: AvatarId };
@@ -119,7 +121,24 @@ export default function RoomPage() {
         // Ignore storage errors
       }
     }
-    setProfileLoaded(true);
+
+    if (roomCode && !hasLocalMeta) {
+      fetch(`/api/rooms/${encodeURIComponent(roomCode)}`)
+        .then((r) => r.json())
+        .then((res: { ok?: boolean; error?: string }) => {
+          if (!active) return;
+          if (!res.ok) {
+            setClosedReason(res.error ?? 'Room not found or expired');
+          }
+          setProfileLoaded(true);
+        })
+        .catch(() => {
+          if (active) setProfileLoaded(true);
+        });
+    } else {
+      setProfileLoaded(true);
+    }
+
     return () => {
       active = false;
     };

@@ -24,6 +24,7 @@ export default function HomePage() {
   const [joinCode, setJoinCode] = useState('');
   const [activeCard, setActiveCard] = useState(0);
   const [creating, setCreating] = useState(false);
+  const [joining, setJoining] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   function handleJoinCodeChange(raw: string) {
@@ -75,14 +76,27 @@ export default function HomePage() {
     }
   }
 
-  function handleJoinRoom(e: React.FormEvent) {
+  async function handleJoinRoom(e: React.FormEvent) {
     e.preventDefault();
     if (joinCode.replace(/\D/g, '').length !== 6) {
       setError('Enter all 6 digits of the room code');
       return;
     }
     setError(null);
-    router.push(`/room/${joinCode}`);
+    setJoining(true);
+    try {
+      const resp = await fetch(`/api/rooms/${encodeURIComponent(joinCode)}`);
+      const res = (await resp.json()) as { ok: boolean; error?: string };
+      setJoining(false);
+      if (!res.ok) {
+        setError(res.error ?? 'Room not found or expired');
+        return;
+      }
+      router.push(`/room/${joinCode}`);
+    } catch {
+      setJoining(false);
+      setError('Could not check room availability');
+    }
   }
 
   return (
@@ -171,10 +185,11 @@ export default function HomePage() {
 
                 <button
                   type="submit"
+                  disabled={joining}
                   aria-label="Join room"
-                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--text-primary)] hover:text-[var(--bg-ground)]"
+                  className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 text-xs font-medium text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--text-primary)] hover:text-[var(--bg-ground)] disabled:opacity-50"
                 >
-                  Join Now
+                  {joining ? 'Checking...' : 'Join Now'}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>

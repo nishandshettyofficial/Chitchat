@@ -815,6 +815,14 @@ export default function RoomPage() {
                   try {
                     hostToken = sessionStorage.getItem(`chitchat-host-${roomCode}`) ?? '';
                   } catch {}
+                  setConfirmNuke(false);
+                  setIsBurning(true);
+                  try {
+                    sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
+                    sessionStorage.removeItem(`chitchat-key-${roomCode}`);
+                    sessionStorage.removeItem(`chitchat-host-${roomCode}`);
+                    sessionStorage.removeItem(`chitchat-meta-${roomCode}`);
+                  } catch {}
                   sendRoomAction({ action: 'burn', hostToken });
                 }}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--text-primary)] py-2.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"

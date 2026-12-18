@@ -274,15 +274,20 @@ export async function handleServerlessAction(
   body: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   const code = normalizeCode(rawCode);
+  const action = String(body.action ?? '');
   const room = await readRawRoom(code);
-  if (!room) return { ok: false, error: 'Room not found or expired' };
+
+  if (!room) {
+    if (action === 'burn') {
+      return { ok: true, burned: true };
+    }
+    return { ok: false, error: 'Room not found or expired' };
+  }
   if (room.burned) return { ok: false, error: 'This room was burned by the host.', burned: true };
 
   const sender = room.participants.find((p) => p.id === clientId);
   if (!sender) return { ok: false, error: 'Not in room' };
   sender.lastSeen = Date.now();
-
-  const action = String(body.action ?? '');
 
   if (action === 'message') {
     const ciphertext = typeof body.ciphertext === 'string' ? body.ciphertext.trim() : '';

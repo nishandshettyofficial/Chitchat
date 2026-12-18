@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Download, Eraser, PenTool, Trash2, Undo2 } from 'lucide-react';
+import { useTheme } from '@/components/ui/ThemeToggle';
 import type { DoodleStroke } from '@/lib/types';
 
 const PALETTE = ['#f8fafc', '#0f172a', '#ef4444', '#f59e0b', '#38bdf8', '#a855f7'];
@@ -20,12 +21,21 @@ interface DoodleTabProps {
 }
 
 export function DoodleTab({ strokes, onStroke, onUndo, onClear }: DoodleTabProps) {
+  const { theme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [color, setColor] = useState(PALETTE[0]);
+  const [color, setColor] = useState(() => (theme === 'light' ? PALETTE[1] : PALETTE[0]));
   const [width, setWidth] = useState(SIZES[1].value);
   const [isEraser, setIsEraser] = useState(false);
   const drawingRef = useRef(false);
   const currentPointsRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    setColor((prev) => {
+      if (theme === 'light' && prev === PALETTE[0]) return PALETTE[1];
+      if (theme === 'dark' && prev === PALETTE[1]) return PALETTE[0];
+      return prev;
+    });
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

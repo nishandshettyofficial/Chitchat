@@ -255,11 +255,25 @@ body {
   );
 }
 
+[data-theme="light"] .specular-btn {
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
 [data-theme="light"] .specular-btn-rim {
   background: radial-gradient(
     90px circle at var(--spec-x, 22%) var(--spec-y, 18%),
     rgba(15, 23, 42, calc(0.45 * var(--spec-active, 0.35))),
     var(--border-subtle) 100%
+  );
+}
+
+[data-theme="light"] .specular-btn-glow {
+  background: radial-gradient(
+    75px circle at var(--spec-x, 22%) var(--spec-y, 18%),
+    rgba(15, 23, 42, calc(0.08 * var(--spec-active, 0.35))),
+    transparent 70%
   );
 }
 

@@ -8,7 +8,6 @@ import { InfoFlashcards } from '@/components/ui/InfoFlashcards';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { deriveRoomKeyFromCode } from '@/lib/crypto';
-import { getSocket } from '@/lib/socket';
 import type { RoomTtlMinutes } from '@/lib/types';
 
 const TTL_OPTIONS: { label: string; value: RoomTtlMinutes }[] = [
@@ -36,33 +35,32 @@ export default function HomePage() {
     setError(null);
     setCreating(true);
     try {
-      const socket = getSocket();
-
-      socket.emit(
-        'create_room',
-        { ttlMinutes: selectedTtl, e2ee: true },
-        async (res: { ok: boolean; code?: string; hostToken?: string; error?: string }) => {
-          setCreating(false);
-          if (!res?.ok || !res.code) {
-            setError(res?.error ?? 'Could not create room');
-            return;
-          }
-          if (res.hostToken) {
-            try {
-              sessionStorage.setItem(`chitchat-host-${res.code}`, res.hostToken);
-            } catch {}
-          }
-          try {
-            const key = await deriveRoomKeyFromCode(res.code);
-            try {
-              sessionStorage.setItem(`chitchat-key-${res.code}`, key);
-            } catch {}
-            router.push(`/room/${res.code}#k=${key}`);
-          } catch {
-            setError('Failed to initialize encryption key');
-          }
-        }
-      );
+      const resp = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ttlMinutes: selectedTtl }),
+      });
+      const res = (await resp.json()) as {
+        ok: boolean;
+        code?: string;
+        hostToken?: string;
+        error?: string;
+      };
+      setCreating(false);
+      if (!res?.ok || !res.code) {
+        setError(res?.error ?? 'Could not create room');
+        return;
+      }
+      if (res.hostToken) {
+        try {
+          sessionStorage.setItem(`chitchat-host-${res.code}`, res.hostToken);
+        } catch {}
+      }
+      const key = await deriveRoomKeyFromCode(res.code);
+      try {
+        sessionStorage.setItem(`chitchat-key-${res.code}`, key);
+      } catch {}
+      router.push(`/room/${res.code}#k=${key}`);
     } catch {
       setCreating(false);
       setError('Failed to create room');

@@ -26,8 +26,7 @@ import { SideRays } from '@/components/ui/SideRays';
 import { SpecularButton } from '@/components/ui/SpecularButton';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { deriveRoomKeyFromCode } from '@/lib/crypto';
-import { getSocket } from '@/lib/socket';
-import type { ChatMessage, DoodleStroke, Participant, PollItem, RoomSnapshot } from '@/lib/types';
+import type { DoodleStroke, Participant, RoomSnapshot } from '@/lib/types';
 
 type TabKey = 'chat' | 'polls' | 'doodle';
 
@@ -133,91 +132,31 @@ export default function RoomPage() {
     return () => clearInterval(timer);
   }, [room]);
 
+  const [clientId, setClientId] = useState<string>('');
+
   useEffect(() => {
-    if (!roomCode || !readyToJoin) return;
-    const socket = getSocket();
+    try {
+      let id = sessionStorage.getItem('chitchat-client-id');
+      if (!id) {
+        id = crypto.randomUUID();
+        sessionStorage.setItem('chitchat-client-id', id);
+      }
+      setClientId(id);
+    } catch {
+      setClientId(crypto.randomUUID());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!roomCode || !readyToJoin || !clientId) return;
+    let cancelled = false;
 
     let hostToken: string | undefined;
     try {
       hostToken = sessionStorage.getItem(`chitchat-host-${roomCode}`) ?? undefined;
     } catch {}
 
-    socket.emit(
-      'join_room',
-      {
-        code: roomCode,
-        codename: draftName.trim(),
-        avatar: draftAvatar,
-        hostToken,
-      },
-      (res: { ok: true; room: RoomSnapshot; participant: Participant } | { ok: false; error: string }) => {
-        if (!res.ok) {
-          setClosedReason(res.error);
-          return;
-        }
-        setRoom(res.room);
-        setMe(res.participant);
-      }
-    );
-
-    const onParticipantsUpdated = ({ participants }: { participants: Participant[] }) => {
-      setRoom((prev) => (prev ? { ...prev, participants } : prev));
-      setMe((prevMe) => {
-        if (!prevMe) return prevMe;
-        return participants.find((p) => p.id === prevMe.id) ?? prevMe;
-      });
-    };
-
-    const onNewMessage = (msg: ChatMessage) => {
-      setRoom((prev) => (prev ? { ...prev, messages: [...prev.messages, msg] } : prev));
-    };
-
-    const onMessageUpdated = (updated: ChatMessage) => {
-      setRoom((prev) =>
-        prev
-          ? { ...prev, messages: prev.messages.map((m) => (m.id === updated.id ? updated : m)) }
-          : prev
-      );
-    };
-
-    const onMessageBurned = ({ messageId }: { messageId: string }) => {
-      setRoom((prev) =>
-        prev ? { ...prev, messages: prev.messages.filter((m) => m.id !== messageId) } : prev
-      );
-    };
-
-    const onPeerTyping = ({ socketId, isTyping }: { socketId: string; isTyping: boolean }) => {
-      setTypingPeers((prev) => {
-        const next = new Set(prev);
-        if (isTyping) next.add(socketId);
-        else next.delete(socketId);
-        return next;
-      });
-    };
-
-    const onPollCreated = (poll: PollItem) => {
-      setRoom((prev) => (prev ? { ...prev, polls: [poll, ...prev.polls] } : prev));
-    };
-
-    const onPollUpdated = (poll: PollItem) => {
-      setRoom((prev) =>
-        prev ? { ...prev, polls: prev.polls.map((p) => (p.id === poll.id ? poll : p)) } : prev
-      );
-    };
-
-    const onDoodleStroke = (stroke: DoodleStroke) => {
-      setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
-    };
-
-    const onDoodleCleared = () => {
-      setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
-    };
-
-    const onDoodleReplaced = ({ doodles }: { doodles: DoodleStroke[] }) => {
-      setRoom((prev) => (prev ? { ...prev, doodles } : prev));
-    };
-
-    const onRoomNuked = () => {
+    const triggerBurn = () => {
       setConfirmNuke(false);
       setIsBurning(true);
       try {
@@ -227,38 +166,97 @@ export default function RoomPage() {
       } catch {}
     };
 
-    const onRoomExpired = () => {
-      setClosedReason('This room reached its time limit and expired.');
-    };
+    async function joinAndSync() {
+      try {
+        const resp = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'join',
+            clientId,
+            codename: draftName.trim(),
+            avatar: draftAvatar,
+            hostToken,
+          }),
+        });
+        const res = (await resp.json()) as
+          | { ok: true; room: RoomSnapshot & { typingIds?: string[] }; participant: Participant }
+          | { ok: false; error: string; burned?: boolean };
 
-    socket.on('participants_updated', onParticipantsUpdated);
-    socket.on('new_message', onNewMessage);
-    socket.on('message_updated', onMessageUpdated);
-    socket.on('message_burned', onMessageBurned);
-    socket.on('peer_typing', onPeerTyping);
-    socket.on('poll_created', onPollCreated);
-    socket.on('poll_updated', onPollUpdated);
-    socket.on('doodle_stroke', onDoodleStroke);
-    socket.on('doodle_cleared', onDoodleCleared);
-    socket.on('doodle_replaced', onDoodleReplaced);
-    socket.on('room_nuked', onRoomNuked);
-    socket.on('room_expired', onRoomExpired);
+        if (cancelled) return;
+        if (!res.ok) {
+          if (res.burned) triggerBurn();
+          else setClosedReason(res.error);
+          return;
+        }
+        setRoom(res.room);
+        setMe(res.participant);
+        setTypingPeers(
+          new Set((res.room.typingIds ?? []).filter((id) => id !== res.participant.id))
+        );
+      } catch {
+        if (!cancelled) setClosedReason('Could not connect to room');
+      }
+    }
+
+    joinAndSync();
+
+    const pollTimer = setInterval(async () => {
+      if (cancelled || document.visibilityState === 'hidden') return;
+      try {
+        const resp = await fetch(
+          `/api/rooms/${encodeURIComponent(roomCode)}?clientId=${encodeURIComponent(clientId)}`
+        );
+        const res = (await resp.json()) as
+          | { ok: true; room: RoomSnapshot & { typingIds?: string[] } }
+          | { ok: false; error: string; burned?: boolean };
+        if (cancelled) return;
+        if (!res.ok) {
+          if (res.burned) triggerBurn();
+          else setClosedReason(res.error);
+          return;
+        }
+        setRoom(res.room);
+        setTypingPeers(new Set((res.room.typingIds ?? []).filter((id) => id !== clientId)));
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 900);
 
     return () => {
-      socket.off('participants_updated', onParticipantsUpdated);
-      socket.off('new_message', onNewMessage);
-      socket.off('message_updated', onMessageUpdated);
-      socket.off('message_burned', onMessageBurned);
-      socket.off('peer_typing', onPeerTyping);
-      socket.off('poll_created', onPollCreated);
-      socket.off('poll_updated', onPollUpdated);
-      socket.off('doodle_stroke', onDoodleStroke);
-      socket.off('doodle_cleared', onDoodleCleared);
-      socket.off('doodle_replaced', onDoodleReplaced);
-      socket.off('room_nuked', onRoomNuked);
-      socket.off('room_expired', onRoomExpired);
+      cancelled = true;
+      clearInterval(pollTimer);
     };
-  }, [roomCode, readyToJoin, draftName, draftAvatar]);
+  }, [roomCode, readyToJoin, clientId, draftName, draftAvatar]);
+
+  async function sendRoomAction(payload: Record<string, unknown>) {
+    if (!roomCode || !clientId) return;
+    try {
+      const resp = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId, ...payload }),
+      });
+      const res = (await resp.json()) as {
+        ok?: boolean;
+        burned?: boolean;
+        room?: RoomSnapshot & { typingIds?: string[] };
+      };
+      if (res.burned) {
+        setConfirmNuke(false);
+        setIsBurning(true);
+        try {
+          sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
+          sessionStorage.removeItem(`chitchat-key-${roomCode}`);
+          sessionStorage.removeItem(`chitchat-host-${roomCode}`);
+        } catch {}
+        return;
+      }
+      if (res.ok && res.room) {
+        setRoom(res.room);
+      }
+    } catch {}
+  }
 
   function handleEnterRoom(e: React.FormEvent) {
     e.preventDefault();
@@ -409,7 +407,6 @@ export default function RoomPage() {
     );
   }
 
-  const socket = getSocket();
   const counts: Record<TabKey, number> = {
     chat: room.messages.length,
     polls: room.polls.length,
@@ -583,9 +580,9 @@ export default function RoomPage() {
                 e2ee={room.e2ee}
                 e2eeKey={e2eeKey}
                 peerTypingCount={typingPeers.size}
-                onSendMessage={(payload) => socket.emit('send_message', payload)}
-                onReact={(messageId, emoji) => socket.emit('react_message', { messageId, emoji })}
-                onTyping={(isTyping) => socket.emit('typing', { isTyping })}
+                onSendMessage={(payload) => sendRoomAction({ action: 'message', ...payload })}
+                onReact={(messageId, emoji) => sendRoomAction({ action: 'react', messageId, emoji })}
+                onTyping={(isTyping) => sendRoomAction({ action: 'typing', isTyping })}
               />
             )}
 
@@ -595,8 +592,10 @@ export default function RoomPage() {
                 myId={me.id}
                 e2ee={room.e2ee}
                 e2eeKey={e2eeKey}
-                onCreatePoll={(payload) => socket.emit('poll_create', payload)}
-                onVote={(pollId, optionIndex) => socket.emit('poll_vote', { pollId, optionIndex })}
+                onCreatePoll={(payload) => sendRoomAction({ action: 'poll_create', ...payload })}
+                onVote={(pollId, optionIndex) =>
+                  sendRoomAction({ action: 'poll_vote', pollId, optionIndex })
+                }
               />
             )}
 
@@ -605,17 +604,17 @@ export default function RoomPage() {
                 strokes={room.doodles}
                 onStroke={(stroke) => {
                   setRoom((prev) => (prev ? { ...prev, doodles: [...prev.doodles, stroke] } : prev));
-                  socket.emit('doodle_stroke', stroke);
+                  sendRoomAction({ action: 'doodle_stroke', stroke });
                 }}
                 onUndo={() => {
                   setRoom((prev) =>
                     prev ? { ...prev, doodles: prev.doodles.slice(0, -1) } : prev
                   );
-                  socket.emit('doodle_undo');
+                  sendRoomAction({ action: 'doodle_undo' });
                 }}
                 onClear={() => {
                   setRoom((prev) => (prev ? { ...prev, doodles: [] } : prev));
-                  socket.emit('doodle_clear');
+                  sendRoomAction({ action: 'doodle_clear' });
                 }}
               />
             )}
@@ -712,7 +711,13 @@ export default function RoomPage() {
               </button>
               <button
                 type="button"
-                onClick={() => socket.emit('nuke_room')}
+                onClick={() => {
+                  let hostToken = '';
+                  try {
+                    hostToken = sessionStorage.getItem(`chitchat-host-${roomCode}`) ?? '';
+                  } catch {}
+                  sendRoomAction({ action: 'burn', hostToken });
+                }}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--text-primary)] py-2.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"
               >
                 <LiveFire size={16} />

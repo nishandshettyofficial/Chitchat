@@ -168,7 +168,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => createWithOptions(ttl, e2ee)}
                 disabled={creating}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--accent)] px-5 py-3 text-sm font-medium text-white shadow-lg shadow-blue-500/20 transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-5 py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
               >
                 <span>{creating ? 'Creating room...' : 'Create Room'}</span>
                 <ArrowRight className="h-4 w-4" />

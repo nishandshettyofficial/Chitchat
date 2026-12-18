@@ -39,8 +39,8 @@ const originToFlip = (origin: Origin): [number, number] => {
 
 export function SideRays({
   speed = 1.2,
-  rayColor1 = '#f4f6fb',
-  rayColor2 = '#8eb8ff',
+  rayColor1 = '#ffffff',
+  rayColor2 = '#a1a1aa',
   intensity = 0.85,
   spread = 1.5,
   origin = 'top-right',

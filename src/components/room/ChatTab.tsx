@@ -21,8 +21,8 @@ interface ChatTabProps {
   myId: string;
   e2ee: boolean;
   e2eeKey: string | null;
-  peerTypingCount: number;
-  onSendMessage: (payload: { ciphertext: string; iv?: string; burnSeconds?: number }) => void;
+  typingNames: string[];
+  onSendMessage: (payload: { id: string; ciphertext: string; iv?: string; burnSeconds?: number }) => void;
   onReact: (messageId: string, emoji: string) => void;
   onTyping: (isTyping: boolean) => void;
 }
@@ -34,7 +34,7 @@ export function ChatTab({
   myId,
   e2ee,
   e2eeKey,
-  peerTypingCount,
+  typingNames,
   onSendMessage,
   onReact,
   onTyping,
@@ -109,15 +109,17 @@ export function ChatTab({
     if (!text) return;
     if (e2ee && !e2eeKey) return;
 
+    const id = crypto.randomUUID();
     setDraft('');
     setShowEmojiPicker(false);
+    setDecryptedMap((prev) => ({ ...prev, [id]: text }));
     onTyping(false);
 
     if (e2ee && e2eeKey) {
       const encrypted = await encryptText(text, e2eeKey);
-      onSendMessage({ ciphertext: encrypted.ciphertext, iv: encrypted.iv, burnSeconds });
+      onSendMessage({ id, ciphertext: encrypted.ciphertext, iv: encrypted.iv, burnSeconds });
     } else {
-      onSendMessage({ ciphertext: text, burnSeconds });
+      onSendMessage({ id, ciphertext: text, burnSeconds });
     }
   }
 
@@ -129,7 +131,7 @@ export function ChatTab({
   }
 
   function cycleBurn() {
-    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
+    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 20 : undefined));
   }
 
   function insertEmoji(emoji: string) {
@@ -206,15 +208,20 @@ export function ChatTab({
               </span>
             </div>
 
-            {messages.map((msg, idx) => {
-              const prev = idx > 0 ? messages[idx - 1] : null;
-              const next = idx < messages.length - 1 ? messages[idx + 1] : null;
+            {messages
+              .filter((m) => !m.expiresAt || m.expiresAt > now)
+              .map((msg, idx, visibleList) => {
+              const prev = idx > 0 ? visibleList[idx - 1] : null;
+              const next = idx < visibleList.length - 1 ? visibleList[idx + 1] : null;
               const sameSenderAsPrev = prev?.senderId === msg.senderId;
               const sameSenderAsNext = next?.senderId === msg.senderId;
               const isMine = msg.senderId === myId;
-              const burnLeft = msg.expiresAt
-                ? Math.max(0, Math.ceil((msg.expiresAt - now) / 1000))
-                : null;
+              const burnLeftMs = msg.expiresAt ? Math.max(0, msg.expiresAt - now) : null;
+              const burnLeft = burnLeftMs !== null ? Math.ceil(burnLeftMs / 1000) : null;
+              const fadeRatio =
+                burnLeftMs !== null && burnLeftMs < 3500
+                  ? Math.max(0.12, burnLeftMs / 3500)
+                  : 1;
               const text = decryptedMap[msg.id] ?? '...';
 
               const bubbleShape = isMine
@@ -283,7 +290,16 @@ export function ChatTab({
                     >
                       {/* Message Bubble */}
                       <div
-                        className={`relative overflow-hidden px-4 py-2.5 text-sm leading-relaxed ${bubbleShape} ${
+                        style={
+                          burnLeftMs !== null
+                            ? {
+                                opacity: fadeRatio,
+                                filter: fadeRatio < 1 ? `blur(${((1 - fadeRatio) * 3).toFixed(1)}px)` : undefined,
+                                transform: fadeRatio < 1 ? `scale(${(0.96 + fadeRatio * 0.04).toFixed(3)})` : undefined,
+                              }
+                            : undefined
+                        }
+                        className={`relative overflow-hidden px-4 py-2.5 text-sm leading-relaxed transition-[opacity,filter,transform] duration-300 ${bubbleShape} ${
                           isMine
                             ? 'reflective-card text-[var(--text-primary)]'
                             : 'liquid-glass text-[var(--text-primary)]'
@@ -291,17 +307,17 @@ export function ChatTab({
                       >
                         <p className="whitespace-pre-wrap break-words">{text}</p>
 
-                        {burnLeft !== null && msg.burnSeconds && (
+                        {burnLeft !== null && burnLeftMs !== null && msg.burnSeconds && (
                           <div className="mt-1.5 flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--text-muted)]">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium tabular-nums text-[var(--text-muted)]">
                               <Flame className="h-2.5 w-2.5" />
                               {burnLeft}s
                             </span>
                             <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-[var(--border-subtle)]">
                               <div
-                                className="h-full bg-[var(--text-primary)] transition-[width] duration-500 ease-linear"
+                                className="h-full bg-[var(--text-primary)] transition-[width] duration-300 ease-linear"
                                 style={{
-                                  width: `${Math.min(100, (burnLeft / msg.burnSeconds) * 100)}%`,
+                                  width: `${Math.min(100, (burnLeftMs / (msg.burnSeconds * 1000)) * 100)}%`,
                                 }}
                               />
                             </div>
@@ -357,10 +373,14 @@ export function ChatTab({
         <div ref={bottomRef} />
       </div>
 
-      {/* Typing indicator */}
-      {peerTypingCount > 0 && (
-        <div className="px-6 pb-1.5 text-[11px] text-[var(--text-muted)]">
-          {peerTypingCount === 1 ? 'Someone is typing...' : `${peerTypingCount} people are typing...`}
+      {/* Named Typing Indicator */}
+      {typingNames.length > 0 && (
+        <div className="px-6 pb-1.5 text-xs font-medium text-[var(--text-secondary)]">
+          {typingNames.length === 1
+            ? `${typingNames[0]} is typing...`
+            : typingNames.length === 2
+            ? `${typingNames[0]} and ${typingNames[1]} are typing...`
+            : `${typingNames[0]}, ${typingNames[1]} and ${typingNames.length - 2} more are typing...`}
         </div>
       )}
 

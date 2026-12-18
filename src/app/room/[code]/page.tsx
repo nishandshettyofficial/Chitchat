@@ -127,6 +127,7 @@ export default function RoomPage() {
   const roomExpiresAt = room?.expiresAt;
   const roomRef = useRef<RoomSnapshot | null>(null);
   roomRef.current = room;
+  const mutationSeqRef = useRef(0);
 
   useEffect(() => {
     if (!roomExpiresAt) return;
@@ -227,6 +228,7 @@ export default function RoomPage() {
 
     const pollTimer = setInterval(async () => {
       if (cancelled) return;
+      const seqAtStart = mutationSeqRef.current;
       try {
         const resp = await fetch(
           `/api/rooms/${encodeURIComponent(roomCode)}?clientId=${encodeURIComponent(clientId)}`
@@ -235,6 +237,8 @@ export default function RoomPage() {
           | { ok: true; room: RoomSnapshot & { typingIds?: string[] } }
           | { ok: false; error: string; burned?: boolean };
         if (cancelled) return;
+        // Discard stale poll if a local send/mutation happened while GET was in-flight
+        if (seqAtStart !== mutationSeqRef.current) return;
         if (!res.ok) {
           if (res.burned) {
             triggerBurn();
@@ -257,7 +261,7 @@ export default function RoomPage() {
       } catch {
         // Ignore transient poll errors
       }
-    }, 1000);
+    }, 450);
 
     return () => {
       cancelled = true;
@@ -267,6 +271,11 @@ export default function RoomPage() {
 
   async function sendRoomAction(payload: Record<string, unknown>) {
     if (!roomCode || !clientId) return;
+    const isTypingOnly = payload.action === 'typing';
+    if (!isTypingOnly) {
+      mutationSeqRef.current += 1;
+    }
+    const seqAtSend = mutationSeqRef.current;
     try {
       const resp = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}`, {
         method: 'POST',
@@ -285,10 +294,11 @@ export default function RoomPage() {
           sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
           sessionStorage.removeItem(`chitchat-key-${roomCode}`);
           sessionStorage.removeItem(`chitchat-host-${roomCode}`);
+          sessionStorage.removeItem(`chitchat-meta-${roomCode}`);
         } catch {}
         return;
       }
-      if (res.ok && res.room) {
+      if (res.ok && res.room && seqAtSend === mutationSeqRef.current) {
         setRoom(res.room);
       }
     } catch {}
@@ -621,8 +631,38 @@ export default function RoomPage() {
                 myId={me.id}
                 e2ee={room.e2ee}
                 e2eeKey={e2eeKey}
-                peerTypingCount={typingPeers.size}
-                onSendMessage={(payload) => sendRoomAction({ action: 'message', ...payload })}
+                typingNames={room.participants
+                  .filter((p) => p.id !== me.id && typingPeers.has(p.id))
+                  .map((p) => p.codename)}
+                onSendMessage={(payload) => {
+                  const nowTs = Date.now();
+                  setRoom((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          messages: [
+                            ...prev.messages,
+                            {
+                              id: payload.id,
+                              senderId: me.id,
+                              senderCodename: me.codename,
+                              senderAvatar: me.avatar,
+                              senderColor: me.color,
+                              ciphertext: payload.ciphertext,
+                              iv: payload.iv,
+                              createdAt: nowTs,
+                              burnSeconds: payload.burnSeconds,
+                              expiresAt: payload.burnSeconds
+                                ? nowTs + payload.burnSeconds * 1000
+                                : undefined,
+                              reactions: {},
+                            },
+                          ],
+                        }
+                      : prev
+                  );
+                  sendRoomAction({ action: 'message', ...payload });
+                }}
                 onReact={(messageId, emoji) => sendRoomAction({ action: 'react', messageId, emoji })}
                 onTyping={(isTyping) => sendRoomAction({ action: 'typing', isTyping })}
               />

@@ -291,8 +291,13 @@ export async function handleServerlessAction(
     const burnSeconds = rawBurn && rawBurn > 0 && rawBurn <= 300 ? rawBurn : undefined;
     const now = Date.now();
 
+    const msgId = typeof body.id === 'string' && body.id.length <= 64 ? body.id : crypto.randomUUID();
+    if (room.messages.some((m) => m.id === msgId)) {
+      return { ok: true, room: toSnapshot(room) };
+    }
+
     const msg: ChatMessage = {
-      id: crypto.randomUUID(),
+      id: msgId,
       senderId: sender.id,
       senderCodename: sender.codename,
       senderAvatar: sender.avatar,

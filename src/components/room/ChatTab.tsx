@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Flame, Send } from 'lucide-react';
+import { Check, Copy, Flame, Lock, Send } from 'lucide-react';
 import { decryptText, encryptText } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
 
 const QUICK_EMOJIS = ['👍', '🔥', '😂', '👀', '❤️'];
 
 interface ChatTabProps {
+  roomCode: string;
+  shareUrl: string;
   messages: ChatMessage[];
   myId: string;
   e2ee: boolean;
@@ -19,6 +21,8 @@ interface ChatTabProps {
 }
 
 export function ChatTab({
+  roomCode,
+  shareUrl,
   messages,
   myId,
   e2ee,
@@ -32,6 +36,7 @@ export function ChatTab({
   const [burnSeconds, setBurnSeconds] = useState<number | undefined>(undefined);
   const [decryptedMap, setDecryptedMap] = useState<Record<string, string>>({});
   const [now, setNow] = useState(() => Date.now());
+  const [copiedInvite, setCopiedInvite] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -110,13 +115,37 @@ export function ChatTab({
       {/* Message stream */}
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
         {messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-center">
-            <p className="text-sm text-[var(--text-secondary)]">
-              Room is live and empty.
-            </p>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              {e2ee ? 'Messages are encrypted in your browser before sending.' : 'Messages live in RAM only.'}
-            </p>
+          <div className="flex h-full items-center justify-center">
+            <div className="reflective-card w-full max-w-sm space-y-4 rounded-2xl p-6 text-center">
+              <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
+                {e2ee && <Lock className="h-3.5 w-3.5" />}
+                <span>{e2ee ? 'Encrypted in browser' : 'In-memory room'}</span>
+              </div>
+              <div>
+                <p className="font-mono text-2xl font-semibold tracking-wider text-[var(--text-primary)]">
+                  {roomCode}
+                </p>
+                <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
+                  Share this code or invite link so others can join anonymously.
+                </p>
+              </div>
+              {shareUrl && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(shareUrl);
+                      setCopiedInvite(true);
+                      setTimeout(() => setCopiedInvite(false), 1800);
+                    } catch {}
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"
+                >
+                  {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedInvite ? 'Invite link copied' : 'Copy invite link'}
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           messages.map((msg) => {

@@ -1,12 +1,12 @@
 export const AVATAR_IDS = [
-  'ghost',
-  'cat',
   'fox',
-  'alien',
-  'bolt',
-  'flame',
-  'crown',
-  'skull',
+  'cat',
+  'owl',
+  'frog',
+  'panda',
+  'octo',
+  'astro',
+  'robo',
 ] as const;
 
 export type AvatarId = (typeof AVATAR_IDS)[number];

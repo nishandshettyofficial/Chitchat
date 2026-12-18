@@ -29,8 +29,8 @@ export default function HomePage() {
 
   function handleJoinCodeChange(raw: string) {
     setError(null);
-    const alnum = raw.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
-    setJoinCode(alnum.length > 3 ? `${alnum.slice(0, 3)}-${alnum.slice(3)}` : alnum);
+    const digits = raw.replace(/\D/g, '').slice(0, 6);
+    setJoinCode(digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits);
   }
 
   async function createWithOptions(selectedTtl: RoomTtlMinutes, selectedE2ee: boolean) {
@@ -61,8 +61,8 @@ export default function HomePage() {
 
   function handleJoinRoom(e: React.FormEvent) {
     e.preventDefault();
-    if (!joinCode) {
-      setError('Enter all 6 characters of the room code');
+    if (joinCode.replace(/\D/g, '').length !== 6) {
+      setError('Enter all 6 digits of the room code');
       return;
     }
     setError(null);
@@ -150,9 +150,10 @@ export default function HomePage() {
                 <input
                   id="join-code-input"
                   type="text"
+                  inputMode="numeric"
                   value={joinCode}
                   onChange={(e) => handleJoinCodeChange(e.target.value)}
-                  placeholder="Enter room code (e.g. X9K-42M)"
+                  placeholder="Enter 6-digit code (e.g. 482-917)"
                   maxLength={7}
                   aria-label="Room code"
                   className="font-mono min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] focus:outline-none"

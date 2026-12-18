@@ -11,7 +11,7 @@ import type {
 } from '@/lib/types';
 import { assignPersona, AVATAR_IDS } from './personas';
 
-const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const CODE_DIGITS = '0123456789';
 const MAX_MESSAGES_PER_ROOM = 200;
 const MAX_DOODLES_PER_ROOM = 300;
 const MAX_TEXT_LENGTH = 4000;
@@ -43,7 +43,7 @@ export class RoomManager {
     for (let attempt = 0; attempt < 25; attempt++) {
       let raw = '';
       for (let i = 0; i < 6; i++) {
-        raw += CODE_ALPHABET[crypto.randomInt(0, CODE_ALPHABET.length)];
+        raw += CODE_DIGITS[crypto.randomInt(0, CODE_DIGITS.length)];
       }
       const code = `${raw.slice(0, 3)}-${raw.slice(3)}`;
       if (!this.rooms.has(code)) return code;
@@ -52,7 +52,8 @@ export class RoomManager {
   }
 
   private normalizeCode(code: string): string {
-    return code.trim().toUpperCase();
+    const digits = code.replace(/\D/g, '');
+    return digits.length === 6 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : code.trim();
   }
 
   private deleteRoomInternal(code: string): void {

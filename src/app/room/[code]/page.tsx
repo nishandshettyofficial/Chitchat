@@ -66,7 +66,7 @@ export default function RoomPage() {
   const [shareUrl, setShareUrl] = useState('');
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [readyToJoin, setReadyToJoin] = useState(false);
-  const [draftAvatar, setDraftAvatar] = useState<AvatarId>('ghost');
+  const [draftAvatar, setDraftAvatar] = useState<AvatarId>('fox');
   const [draftName, setDraftName] = useState('');
 
   useEffect(() => {

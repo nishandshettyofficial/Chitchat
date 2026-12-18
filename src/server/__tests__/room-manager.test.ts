@@ -14,15 +14,15 @@ describe('RoomManager', () => {
     vi.useRealTimers();
   });
 
-  it('creates a room with a 6-character code formatted XXX-XXX', () => {
+  it('creates a room with a 6-digit numeric code formatted XXX-XXX', () => {
     const room = manager.createRoom({ ttlMinutes: 15, e2ee: true });
-    expect(room.code).toMatch(/^[A-Z2-9]{3}-[A-Z2-9]{3}$/);
+    expect(room.code).toMatch(/^\d{3}-\d{3}$/);
     expect(room.e2ee).toBe(true);
     expect(room.expiresAt - room.createdAt).toBe(15 * 60 * 1000);
   });
 
   it('rejects joining an unknown or expired room', () => {
-    const unknown = manager.joinRoom('ZZZ-999', 'sock-1');
+    const unknown = manager.joinRoom('999-999', 'sock-1');
     expect(unknown).toEqual({ ok: false, error: 'Room not found or expired' });
 
     const created = manager.createRoom({ ttlMinutes: 15, e2ee: false });

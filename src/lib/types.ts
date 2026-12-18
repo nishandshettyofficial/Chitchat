@@ -3,6 +3,7 @@ export type RoomTtlMinutes = 15 | 60 | 1440;
 export interface Participant {
   id: string;
   codename: string;
+  avatar: string;
   color: string;
   isHost: boolean;
 }
@@ -11,6 +12,7 @@ export interface ChatMessage {
   id: string;
   senderId: string;
   senderCodename: string;
+  senderAvatar: string;
   senderColor: string;
   ciphertext: string;
   iv?: string;

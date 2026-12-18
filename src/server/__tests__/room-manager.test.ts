@@ -96,4 +96,17 @@ describe('RoomManager', () => {
     const voted = manager.votePoll(created.code, 'sock-1', poll!.id, 1);
     expect(voted?.options[1].voterIds).toEqual(['sock-1']);
   });
+
+  it('respects custom codename and avatar DP when joining', () => {
+    const created = manager.createRoom({ ttlMinutes: 15, e2ee: false });
+    const res = manager.joinRoom(created.code, 'sock-custom', {
+      codename: '🦊 Pixel Fox',
+      avatar: 'fox',
+    });
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.participant.codename).toBe('🦊 Pixel Fox');
+      expect(res.participant.avatar).toBe('fox');
+    }
+  });
 });

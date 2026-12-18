@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Flame, Lock, Send } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { AvatarBadge } from '@/components/ui/AvatarBadge';
 import { decryptText, encryptText } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
 
@@ -194,18 +195,14 @@ export function ChatTab({
                     isMine ? 'flex-row-reverse' : 'flex-row'
                   } ${sameSenderAsPrev ? 'mt-1' : 'mt-4 first:mt-0'}`}
                 >
-                  {/* Subtle avatar only on last message of a sender's group */}
+                  {/* User DP badge on last message of a sender's group */}
                   <div className="w-6 shrink-0">
                     {!sameSenderAsNext && (
-                      <div
-                        className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[10px] font-semibold text-[var(--text-primary)]"
-                        title={msg.senderCodename}
-                      >
-                        <span
-                          className="h-2 w-2 rounded-full"
-                          style={{ backgroundColor: msg.senderColor }}
-                        />
-                      </div>
+                      <AvatarBadge
+                        avatar={msg.senderAvatar}
+                        color={msg.senderColor}
+                        size="sm"
+                      />
                     )}
                   </div>
 

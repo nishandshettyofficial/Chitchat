@@ -49,14 +49,17 @@ app.prepare().then(() => {
     socket.on(
       'join_room',
       (
-        payload: { code: string },
+        payload: { code: string; codename?: string; avatar?: string },
         ack?: (res: ReturnType<RoomManager['joinRoom']>) => void
       ) => {
         if (!payload?.code || typeof payload.code !== 'string') {
           ack?.({ ok: false, error: 'Room code is required' });
           return;
         }
-        const result = roomManager.joinRoom(payload.code, socket.id);
+        const result = roomManager.joinRoom(payload.code, socket.id, {
+          codename: typeof payload.codename === 'string' ? payload.codename : undefined,
+          avatar: typeof payload.avatar === 'string' ? payload.avatar : undefined,
+        });
         if (!result.ok) {
           ack?.(result);
           return;

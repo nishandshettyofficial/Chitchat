@@ -1,3 +1,16 @@
+export const AVATAR_IDS = [
+  'ghost',
+  'cat',
+  'fox',
+  'alien',
+  'bolt',
+  'flame',
+  'crown',
+  'skull',
+] as const;
+
+export type AvatarId = (typeof AVATAR_IDS)[number];
+
 const ADJECTIVES = [
   'Shadow',
   'Velvet',
@@ -47,16 +60,26 @@ const COLORS = [
   '#e879f9',
 ];
 
-export function assignPersona(existingNames: Set<string>): { codename: string; color: string } {
+export function randomCodename(): string {
+  const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
+  const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+  return `${adj} ${animal}`;
+}
+
+export function assignPersona(existingNames: Set<string>): {
+  codename: string;
+  avatar: AvatarId;
+  color: string;
+} {
+  const color = COLORS[existingNames.size % COLORS.length];
+  const avatar = AVATAR_IDS[Math.floor(Math.random() * AVATAR_IDS.length)];
+
   for (let attempt = 0; attempt < 40; attempt++) {
-    const adj = ADJECTIVES[Math.floor(Math.random() * ADJECTIVES.length)];
-    const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
-    const codename = `${adj} ${animal}`;
+    const codename = randomCodename();
     if (!existingNames.has(codename)) {
-      const color = COLORS[existingNames.size % COLORS.length];
-      return { codename, color };
+      return { codename, avatar, color };
     }
   }
   const fallback = `Guest ${Math.floor(100 + Math.random() * 900)}`;
-  return { codename: fallback, color: COLORS[existingNames.size % COLORS.length] };
+  return { codename: fallback, avatar, color };
 }

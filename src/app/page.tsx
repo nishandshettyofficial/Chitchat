@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, KeyRound, Lock } from 'lucide-react';
+import { AvatarId, IdentityPicker } from '@/components/ui/AvatarBadge';
 import { CardNav } from '@/components/ui/CardNav';
 import { InfoFlashcards } from '@/components/ui/InfoFlashcards';
 import { SideRays } from '@/components/ui/SideRays';
@@ -24,8 +25,21 @@ export default function HomePage() {
   const [e2ee, setE2ee] = useState(true);
   const [joinCode, setJoinCode] = useState('');
   const [activeCard, setActiveCard] = useState(0);
+  const [avatar, setAvatar] = useState<AvatarId>('ghost');
+  const [alias, setAlias] = useState('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function saveProfile() {
+    try {
+      sessionStorage.setItem(
+        'chitchat-profile',
+        JSON.stringify({ codename: alias.trim(), avatar })
+      );
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
 
   function handleJoinCodeChange(raw: string) {
     setError(null);
@@ -35,6 +49,7 @@ export default function HomePage() {
 
   async function createWithOptions(selectedTtl: RoomTtlMinutes, selectedE2ee: boolean) {
     setError(null);
+    saveProfile();
     setCreating(true);
     try {
       const socket = getSocket();
@@ -66,6 +81,7 @@ export default function HomePage() {
       return;
     }
     setError(null);
+    saveProfile();
     router.push(`/room/${joinCode}`);
   }
 
@@ -90,6 +106,14 @@ export default function HomePage() {
                 Create a temporary room, share the code, and chat without signing up.
               </p>
             </div>
+
+            {/* Identity picker (shared for Create and Join) */}
+            <IdentityPicker
+              avatar={avatar}
+              name={alias}
+              onChangeAvatar={setAvatar}
+              onChangeName={setAlias}
+            />
 
             {/* Create Room — signature cobalt accent + clean pill controls */}
             <div className="space-y-3">

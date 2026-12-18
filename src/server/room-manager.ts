@@ -9,7 +9,7 @@ import type {
   RoomSnapshot,
   RoomTtlMinutes,
 } from '@/lib/types';
-import { assignPersona } from './personas';
+import { assignPersona, AVATAR_IDS } from './personas';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_MESSAGES_PER_ROOM = 200;
@@ -117,7 +117,8 @@ export class RoomManager {
 
   joinRoom(
     rawCode: string,
-    socketId: string
+    socketId: string,
+    profile?: { codename?: string; avatar?: string }
   ): { ok: true; room: RoomSnapshot; participant: Participant } | { ok: false; error: string } {
     const code = this.normalizeCode(rawCode);
     const room = this.rooms.get(code);
@@ -134,9 +135,21 @@ export class RoomManager {
     }
 
     const usedNames = new Set(Array.from(room.participants.values()).map((p) => p.codename));
-    const { codename, color } = assignPersona(usedNames);
+    const generated = assignPersona(usedNames);
+    const customName = profile?.codename?.trim().slice(0, 24);
+    const customAvatar =
+      profile?.avatar && (AVATAR_IDS as readonly string[]).includes(profile.avatar)
+        ? profile.avatar
+        : undefined;
+
     const isHost = room.participants.size === 0;
-    const participant: Participant = { id: socketId, codename, color, isHost };
+    const participant: Participant = {
+      id: socketId,
+      codename: customName || generated.codename,
+      avatar: customAvatar || generated.avatar,
+      color: generated.color,
+      isHost,
+    };
     room.participants.set(socketId, participant);
 
     const snapshot = this.getRoomSnapshot(code);
@@ -183,6 +196,7 @@ export class RoomManager {
       id: crypto.randomUUID(),
       senderId: sender.id,
       senderCodename: sender.codename,
+      senderAvatar: sender.avatar,
       senderColor: sender.color,
       ciphertext: text,
       iv: payload.iv,

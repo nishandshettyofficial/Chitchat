@@ -20,6 +20,7 @@ import { ChatTab } from '@/components/room/ChatTab';
 import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
 import { QaTab } from '@/components/room/QaTab';
+import { AvatarBadge } from '@/components/ui/AvatarBadge';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { getSocket } from '@/lib/socket';
@@ -81,9 +82,19 @@ export default function RoomPage() {
     if (!roomCode) return;
     const socket = getSocket();
 
+    let savedProfile: { codename?: string; avatar?: string } = {};
+    try {
+      const raw = sessionStorage.getItem('chitchat-profile');
+      if (raw) savedProfile = JSON.parse(raw);
+    } catch {}
+
     socket.emit(
       'join_room',
-      { code: roomCode },
+      {
+        code: roomCode,
+        codename: savedProfile.codename,
+        avatar: savedProfile.avatar,
+      },
       (res: { ok: true; room: RoomSnapshot; participant: Participant } | { ok: false; error: string }) => {
         if (!res.ok) {
           setClosedReason(res.error);
@@ -382,10 +393,7 @@ export default function RoomPage() {
                   className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs"
                 >
                   <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: p.color }}
-                    />
+                    <AvatarBadge avatar={p.avatar} color={p.color} size="sm" />
                     <span className="truncate text-[var(--text-primary)]">
                       {p.codename}
                       {p.id === me.id ? ' (you)' : ''}
@@ -503,11 +511,8 @@ export default function RoomPage() {
                   key={p.id}
                   className="flex items-center justify-between rounded-lg px-2.5 py-2 text-xs"
                 >
-                  <span className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: p.color }}
-                    />
+                  <span className="flex min-w-0 items-center gap-2">
+                    <AvatarBadge avatar={p.avatar} color={p.color} size="sm" />
                     <span className="truncate font-medium text-[var(--text-primary)]">
                       {p.codename}
                       {p.id === me.id ? ' (you)' : ''}
@@ -523,11 +528,8 @@ export default function RoomPage() {
 
           <div className="mt-3 border-t border-[var(--border-subtle)] pt-3">
             <p className="text-[11px] text-[var(--text-muted)]">Your alias</p>
-            <div className="mt-1 flex items-center gap-2">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: me.color }}
-              />
+            <div className="mt-1.5 flex items-center gap-2">
+              <AvatarBadge avatar={me.avatar} color={me.color} size="sm" />
               <span className="truncate text-xs font-medium text-[var(--text-primary)]">
                 {me.codename}
               </span>

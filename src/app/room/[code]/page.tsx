@@ -202,7 +202,7 @@ export default function RoomPage() {
     joinAndSync();
 
     const pollTimer = setInterval(async () => {
-      if (cancelled || document.visibilityState === 'hidden') return;
+      if (cancelled) return;
       try {
         const resp = await fetch(
           `/api/rooms/${encodeURIComponent(roomCode)}?clientId=${encodeURIComponent(clientId)}`
@@ -216,12 +216,17 @@ export default function RoomPage() {
           else setClosedReason(res.error);
           return;
         }
+        // If this serverless container didn't have our participant yet, re-register cleanly
+        if (!res.room.participants.some((p) => p.id === clientId)) {
+          await joinAndSync();
+          return;
+        }
         setRoom(res.room);
         setTypingPeers(new Set((res.room.typingIds ?? []).filter((id) => id !== clientId)));
       } catch {
         // Ignore transient poll errors
       }
-    }, 900);
+    }, 1000);
 
     return () => {
       cancelled = true;

@@ -14,7 +14,7 @@ const CODE_DIGITS = '0123456789';
 const MAX_MESSAGES_PER_ROOM = 200;
 const MAX_DOODLES_PER_ROOM = 300;
 const MAX_TEXT_LENGTH = 4000;
-const PARTICIPANT_TIMEOUT_MS = 15_000;
+const PARTICIPANT_TIMEOUT_MS = 120_000;
 const TYPING_TIMEOUT_MS = 3_500;
 
 export interface StoredParticipant extends Participant {

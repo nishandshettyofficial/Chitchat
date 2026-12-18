@@ -5,6 +5,10 @@ import { Moon, Sun } from 'lucide-react';
 
 export type ThemeMode = 'dark' | 'light';
 
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void) => { ready: Promise<void> };
+};
+
 export function useTheme() {
   const [theme, setTheme] = useState<ThemeMode>('dark');
 
@@ -15,12 +19,47 @@ export function useTheme() {
     document.documentElement.setAttribute('data-theme', initial);
   }, []);
 
-  function toggleTheme() {
-    setTheme((prev) => {
-      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('chitchat-theme', next);
-      document.documentElement.setAttribute('data-theme', next);
-      return next;
+  function applyTheme(next: ThemeMode) {
+    localStorage.setItem('chitchat-theme', next);
+    document.documentElement.setAttribute('data-theme', next);
+    setTheme(next);
+  }
+
+  function toggleTheme(e?: React.MouseEvent<HTMLElement>) {
+    const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
+    const doc = document as ViewTransitionDocument;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!doc.startViewTransition || reduced) {
+      applyTheme(next);
+      return;
+    }
+
+    const x = e ? e.clientX : window.innerWidth / 2;
+    const y = e ? e.clientY : 32;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = doc.startViewTransition(() => {
+      applyTheme(next);
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 540,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      );
     });
   }
 
@@ -29,7 +68,7 @@ export function useTheme() {
 
 interface ThemeToggleProps {
   theme: ThemeMode;
-  onToggle: () => void;
+  onToggle: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {

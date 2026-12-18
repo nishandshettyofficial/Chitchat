@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Lock } from 'lucide-react';
 
 interface CardNavProps {
-  onToggleTheme: () => void;
+  onToggleTheme: (e: React.MouseEvent<HTMLButtonElement>) => void;
   onSelectCard: (index: number) => void;
 }
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Flame, Lock, Send } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { decryptText, encryptText } from '@/lib/crypto';
 import type { ChatMessage } from '@/lib/types';
 
@@ -116,35 +117,45 @@ export function ChatTab({
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
         {messages.length === 0 ? (
           <div className="flex h-full items-center justify-center">
-            <div className="reflective-card w-full max-w-sm space-y-4 rounded-2xl p-6 text-center">
-              <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
-                {e2ee && <Lock className="h-3.5 w-3.5" />}
-                <span>{e2ee ? 'Encrypted in browser' : 'In-memory room'}</span>
-              </div>
-              <div>
-                <p className="font-mono text-2xl font-semibold tracking-wider text-[var(--text-primary)]">
-                  {roomCode}
-                </p>
-                <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
-                  Share this code or invite link so others can join anonymously.
-                </p>
-              </div>
+            <div className="reflective-card flex w-full max-w-md flex-col items-center gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:text-left">
               {shareUrl && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(shareUrl);
-                      setCopiedInvite(true);
-                      setTimeout(() => setCopiedInvite(false), 1800);
-                    } catch {}
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"
-                >
-                  {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copiedInvite ? 'Invite link copied' : 'Copy invite link'}
-                </button>
+                <div className="shrink-0 rounded-xl bg-white p-2.5">
+                  <QRCodeSVG value={shareUrl} size={112} />
+                </div>
               )}
+
+              <div className="flex min-w-0 flex-1 flex-col items-center space-y-3 text-center sm:items-start sm:text-left">
+                <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                  {e2ee && <Lock className="h-3.5 w-3.5" />}
+                  <span>{e2ee ? 'Encrypted in browser' : 'In-memory room'}</span>
+                </div>
+
+                <div>
+                  <p className="font-mono text-2xl font-semibold tracking-wider text-[var(--text-primary)]">
+                    {roomCode}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    Scan the QR or copy the invite link to join anonymously.
+                  </p>
+                </div>
+
+                {shareUrl && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(shareUrl);
+                        setCopiedInvite(true);
+                        setTimeout(() => setCopiedInvite(false), 1800);
+                      } catch {}
+                    }}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--text-primary)] px-4 py-1.5 text-xs font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"
+                  >
+                    {copiedInvite ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedInvite ? 'Invite link copied' : 'Copy invite link'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         ) : (

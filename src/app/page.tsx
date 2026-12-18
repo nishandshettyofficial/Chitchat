@@ -44,6 +44,7 @@ export default function HomePage() {
         ok: boolean;
         code?: string;
         hostToken?: string;
+        expiresAt?: number;
         error?: string;
       };
       setCreating(false);
@@ -54,6 +55,12 @@ export default function HomePage() {
       if (res.hostToken) {
         try {
           sessionStorage.setItem(`chitchat-host-${res.code}`, res.hostToken);
+          if (res.expiresAt) {
+            sessionStorage.setItem(
+              `chitchat-meta-${res.code}`,
+              JSON.stringify({ expiresAt: res.expiresAt, hostToken: res.hostToken })
+            );
+          }
         } catch {}
       }
       const key = await deriveRoomKeyFromCode(res.code);

@@ -34,6 +34,10 @@ export async function POST(
       codename: typeof body.codename === 'string' ? body.codename : undefined,
       avatar: typeof body.avatar === 'string' ? body.avatar : undefined,
       hostToken: typeof body.hostToken === 'string' ? body.hostToken : undefined,
+      roomMeta:
+        body.roomMeta && typeof body.roomMeta === 'object'
+          ? (body.roomMeta as { expiresAt?: number; hostToken?: string })
+          : undefined,
     });
     return NextResponse.json(res);
   }

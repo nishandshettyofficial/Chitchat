@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   AlertTriangle,
@@ -59,6 +59,7 @@ export default function RoomPage() {
   const [typingPeers, setTypingPeers] = useState<Set<string>>(new Set());
   const [closedReason, setClosedReason] = useState<string | null>(null);
   const [remaining, setRemaining] = useState('--:--');
+  const [remainingMs, setRemainingMs] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [showPeers, setShowPeers] = useState(false);
   const [confirmNuke, setConfirmNuke] = useState(false);
@@ -123,14 +124,25 @@ export default function RoomPage() {
     };
   }, [roomCode]);
 
+  const roomExpiresAt = room?.expiresAt;
+  const roomRef = useRef<RoomSnapshot | null>(null);
+  roomRef.current = room;
+
   useEffect(() => {
-    if (!room) return;
-    setRemaining(formatRemaining(room.expiresAt - Date.now()));
-    const timer = setInterval(() => {
-      setRemaining(formatRemaining(room.expiresAt - Date.now()));
-    }, 1000);
+    if (!roomExpiresAt) return;
+    const tick = () => {
+      const left = roomExpiresAt - Date.now();
+      setRemainingMs(left);
+      setRemaining(formatRemaining(left));
+      if (left <= 0) {
+        setConfirmNuke(false);
+        setIsBurning(true);
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [room]);
+  }, [roomExpiresAt]);
 
   const [clientId, setClientId] = useState<string>('');
 
@@ -152,8 +164,11 @@ export default function RoomPage() {
     let cancelled = false;
 
     let hostToken: string | undefined;
+    let roomMeta: { expiresAt?: number; hostToken?: string } | undefined;
     try {
       hostToken = sessionStorage.getItem(`chitchat-host-${roomCode}`) ?? undefined;
+      const rawMeta = sessionStorage.getItem(`chitchat-meta-${roomCode}`);
+      if (rawMeta) roomMeta = JSON.parse(rawMeta);
     } catch {}
 
     const triggerBurn = () => {
@@ -163,6 +178,7 @@ export default function RoomPage() {
         sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
         sessionStorage.removeItem(`chitchat-key-${roomCode}`);
         sessionStorage.removeItem(`chitchat-host-${roomCode}`);
+        sessionStorage.removeItem(`chitchat-meta-${roomCode}`);
       } catch {}
     };
 
@@ -177,6 +193,7 @@ export default function RoomPage() {
             codename: draftName.trim(),
             avatar: draftAvatar,
             hostToken,
+            roomMeta,
           }),
         });
         const res = (await resp.json()) as
@@ -185,8 +202,15 @@ export default function RoomPage() {
 
         if (cancelled) return;
         if (!res.ok) {
-          if (res.burned) triggerBurn();
-          else setClosedReason(res.error);
+          if (res.burned) {
+            triggerBurn();
+            return;
+          }
+          // If already in an active, non-expired room, ignore transient cold-container misses
+          if (roomRef.current && roomRef.current.expiresAt > Date.now()) {
+            return;
+          }
+          setClosedReason(res.error);
           return;
         }
         setRoom(res.room);
@@ -212,8 +236,15 @@ export default function RoomPage() {
           | { ok: false; error: string; burned?: boolean };
         if (cancelled) return;
         if (!res.ok) {
-          if (res.burned) triggerBurn();
-          else setClosedReason(res.error);
+          if (res.burned) {
+            triggerBurn();
+            return;
+          }
+          // If already in an active, non-expired room, ignore transient cold-container misses
+          if (roomRef.current && roomRef.current.expiresAt > Date.now()) {
+            return;
+          }
+          setClosedReason(res.error);
           return;
         }
         // If this serverless container didn't have our participant yet, re-register cleanly
@@ -565,9 +596,15 @@ export default function RoomPage() {
         }`}
       >
         <div className="apple-glass-elevated relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
-          {room.e2ee && !e2eeKey && (
-            <div className="border-b border-[var(--border-subtle)] bg-[var(--danger)]/10 px-4 py-2 text-center text-xs font-medium text-[var(--danger)]">
-              Missing #k= encryption key in URL. Ask the host for the full invite link.
+          {remainingMs !== null && remainingMs > 0 && remainingMs <= 10_000 && !isBurning && (
+            <div
+              className="flex items-center justify-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-medium text-[var(--text-primary)]"
+              role="status"
+            >
+              <LiveFire size={16} />
+              <span className="tabular-nums">
+                Room ending — burning in {Math.ceil(remainingMs / 1000)}s
+              </span>
             </div>
           )}
 

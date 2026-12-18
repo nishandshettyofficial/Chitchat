@@ -169,13 +169,44 @@ export async function createServerlessRoom(ttlMinutes: RoomTtlMinutes): Promise<
 export async function joinServerlessRoom(
   rawCode: string,
   clientId: string,
-  profile: { codename?: string; avatar?: string; hostToken?: string }
+  profile: {
+    codename?: string;
+    avatar?: string;
+    hostToken?: string;
+    roomMeta?: { expiresAt?: number; hostToken?: string };
+  }
 ): Promise<
   | { ok: true; room: RoomSnapshot & { typingIds: string[] }; participant: Participant }
   | { ok: false; error: string; burned?: boolean }
 > {
   const code = normalizeCode(rawCode);
-  const room = await readRawRoom(code);
+  let room = await readRawRoom(code);
+
+  // If no Redis is configured and a cold serverless container missed the in-memory room,
+  // rehydrate it when the room creator presents valid roomMeta so they never lose their room.
+  if (
+    !room &&
+    !getRedisClient() &&
+    profile.roomMeta?.expiresAt &&
+    profile.roomMeta.expiresAt > Date.now() &&
+    profile.roomMeta.hostToken &&
+    profile.roomMeta.hostToken === profile.hostToken
+  ) {
+    room = {
+      code,
+      e2ee: true,
+      createdAt: Date.now(),
+      expiresAt: profile.roomMeta.expiresAt,
+      hostToken: profile.roomMeta.hostToken,
+      participants: [],
+      messages: [],
+      polls: [],
+      doodles: [],
+      typing: {},
+    };
+    await writeRawRoom(room);
+  }
+
   if (!room) return { ok: false, error: 'Room not found or expired' };
   if (room.burned) return { ok: false, error: 'This room was burned by the host.', burned: true };
 

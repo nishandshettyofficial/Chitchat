@@ -155,7 +155,7 @@ export function ChatTab({
       <div className="flex flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6">
         {messages.length === 0 ? (
           <div className="flex flex-1 items-center justify-center">
-            <div className="reflective-card flex w-full max-w-md flex-col items-center gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:text-left">
+            <div className="liquid-glass flex w-full max-w-md flex-col items-center gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:text-left">
               {shareUrl && (
                 <div className="shrink-0 rounded-xl bg-white p-2.5">
                   <QRCodeSVG value={shareUrl} size={112} />
@@ -165,15 +165,15 @@ export function ChatTab({
               <div className="flex min-w-0 flex-1 flex-col items-center space-y-3 text-center sm:items-start sm:text-left">
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
                   {e2ee && <Lock className="h-3.5 w-3.5" />}
-                  <span>{e2ee ? 'Encrypted in browser' : 'In-memory room'}</span>
+                  <span>{e2ee ? 'Private room' : 'Temporary room'}</span>
                 </div>
 
                 <div>
-                  <p className="font-mono text-2xl font-semibold tracking-wider text-[var(--text-primary)]">
+                  <p className="text-2xl font-semibold tracking-tight tabular-nums text-[var(--text-primary)]">
                     {roomCode}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    Scan the QR or copy the invite link to join anonymously.
+                    Share this code or QR to invite others.
                   </p>
                 </div>
 

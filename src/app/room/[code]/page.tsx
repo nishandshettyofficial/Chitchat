@@ -349,7 +349,7 @@ export default function RoomPage() {
                 Back
               </button>
             </div>
-            <div className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-[var(--text-secondary)]">
+            <div className="flex items-center gap-1.5 text-xs font-medium tabular-nums text-[var(--text-secondary)]">
               <span>{roomCode}</span>
               {e2eeKey && <Lock className="h-3 w-3 text-[var(--text-muted)]" />}
             </div>
@@ -364,7 +364,7 @@ export default function RoomPage() {
             <div className="flex items-center gap-3.5">
               <AvatarBadge avatar={draftAvatar} size="lg" />
               <div className="min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="text-xs font-medium text-[var(--text-muted)]">
                   Room {roomCode}
                 </p>
                 <h1 className="truncate text-lg font-semibold text-[var(--text-primary)]">
@@ -448,7 +448,7 @@ export default function RoomPage() {
             <span className="h-3.5 w-px bg-[var(--border-subtle)]" />
 
             <div className="flex items-center gap-1.5 rounded-full bg-[var(--bg-ground)]/50 px-2.5 py-1">
-              <span className="font-mono text-xs font-semibold tracking-wider text-[var(--text-primary)]">
+              <span className="text-xs font-semibold tabular-nums text-[var(--text-primary)]">
                 {room.code}
               </span>
               {room.e2ee && (
@@ -456,7 +456,7 @@ export default function RoomPage() {
               )}
             </div>
 
-            <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+            <span className="text-xs tabular-nums text-[var(--text-muted)]">
               {remaining}
             </span>
           </div>

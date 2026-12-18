@@ -165,7 +165,7 @@ export default function HomePage() {
                   placeholder="Enter 6-digit code (e.g. 482-917)"
                   maxLength={7}
                   aria-label="Room code"
-                  className="font-mono min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[var(--text-primary)] placeholder:font-sans placeholder:text-[var(--text-muted)] focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent py-1.5 text-sm font-medium tabular-nums text-[var(--text-primary)] placeholder:font-normal placeholder:text-[var(--text-muted)] focus:outline-none"
                 />
 
                 <button

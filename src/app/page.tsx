@@ -71,6 +71,7 @@ export default function HomePage() {
       <CardNav
         onToggleTheme={toggleTheme}
         onQuickCreate={(selectedTtl) => createWithOptions(selectedTtl, e2ee)}
+        onSwitchToCreate={() => setMode('create')}
         onSwitchToJoin={() => setMode('join')}
         creating={creating}
       />

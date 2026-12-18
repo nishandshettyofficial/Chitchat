@@ -209,9 +209,9 @@ export default function HomePage() {
         </div>
       </main>
 
-      {/* Clean Bottom Strip */}
-      <footer className="relative z-10 border-t border-[var(--border-subtle)]">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 divide-y divide-[var(--border-subtle)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      {/* Liquid Glass Bottom Strip */}
+      <footer className="relative z-10 px-6 pb-6">
+        <div className="liquid-glass mx-auto grid max-w-6xl grid-cols-1 divide-y divide-[var(--border-subtle)] rounded-2xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="px-6 py-4">
             <p className="text-xs font-medium text-[var(--text-primary)]">No accounts or names</p>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">

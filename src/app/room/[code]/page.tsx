@@ -24,6 +24,7 @@ import { PollsTab } from '@/components/room/PollsTab';
 import { QaTab } from '@/components/room/QaTab';
 import { AvatarBadge, AvatarId, IdentityPicker } from '@/components/ui/AvatarBadge';
 import { SideRays } from '@/components/ui/SideRays';
+import { SpecularButton } from '@/components/ui/SpecularButton';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { deriveRoomKeyFromCode } from '@/lib/crypto';
 import { getSocket } from '@/lib/socket';
@@ -526,14 +527,13 @@ export default function RoomPage() {
             </button>
 
             {me.isHost && (
-              <button
-                type="button"
+              <SpecularButton
                 onClick={() => setConfirmNuke(true)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#ff5a1f]/40 bg-[#ff5a1f]/10 px-3 text-xs font-medium text-[#ff6b35] transition-colors duration-150 hover:border-[#ff5a1f]/70 hover:bg-[#ff5a1f]/20"
+                className="h-8 text-[#ff7847]"
               >
                 <Flame className="animate-live-fire h-3.5 w-3.5 text-[#ff5a1f]" />
                 <span>Burn</span>
-              </button>
+              </SpecularButton>
             )}
           </div>
         </div>

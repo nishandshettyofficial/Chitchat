@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, KeyRound, Lock } from 'lucide-react';
 import { CardNav } from '@/components/ui/CardNav';
 import { InfoFlashcards } from '@/components/ui/InfoFlashcards';
+import { LandingSeoSections } from '@/components/ui/LandingSeoSections';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { deriveRoomKeyFromCode } from '@/lib/crypto';
@@ -85,13 +86,15 @@ export default function HomePage() {
   }
 
   return (
-    <div className="relative flex min-h-dvh flex-col justify-between overflow-x-hidden">
+    <div className="relative overflow-x-hidden">
       {theme === 'dark' && <SideRays />}
 
-      <CardNav
-        onToggleTheme={toggleTheme}
-        onSelectCard={(idx) => setActiveCard(idx)}
-      />
+      {/* Above-the-fold Hero */}
+      <div className="relative flex min-h-dvh flex-col justify-between">
+        <CardNav
+          onToggleTheme={toggleTheme}
+          onSelectCard={(idx) => setActiveCard(idx)}
+        />
 
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-8">
         <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-14">
@@ -195,9 +198,9 @@ export default function HomePage() {
       <footer className="relative z-10 px-6 pb-6">
         <div className="liquid-glass mx-auto grid max-w-6xl grid-cols-1 divide-y divide-[var(--border-subtle)] rounded-2xl sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div className="px-6 py-4">
-            <p className="text-xs font-medium text-[var(--text-primary)]">No accounts or names</p>
+            <p className="text-xs font-medium text-[var(--text-primary)]">No accounts or sign up</p>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Everyone gets an anonymous codename on join.
+              Choose your display name and avatar before entering.
             </p>
           </div>
           <div className="px-6 py-4">
@@ -209,11 +212,15 @@ export default function HomePage() {
           <div className="px-6 py-4">
             <p className="text-xs font-medium text-[var(--text-primary)]">Wiped from memory</p>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Burn-after-read timers, auto-expiry, and instant host nuke.
+              Burn-after-read timers, auto-expiry, and instant host burn.
             </p>
           </div>
         </div>
       </footer>
+      </div>
+
+      {/* Below-the-fold SEO Content */}
+      <LandingSeoSections />
     </div>
   );
 }

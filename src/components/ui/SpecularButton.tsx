@@ -15,7 +15,7 @@ interface SpecularButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function SpecularButton({
   children,
   className = '',
-  accentColor = '255, 90, 31',
+  accentColor = '255, 255, 255',
   onPointerMove,
   onPointerEnter,
   onPointerLeave,

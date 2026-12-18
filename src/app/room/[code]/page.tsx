@@ -517,7 +517,7 @@ export default function RoomPage() {
             {me.isHost && (
               <SpecularButton
                 onClick={() => setConfirmNuke(true)}
-                className="h-8 text-[#ff8a5c]"
+                className="h-8 text-[var(--text-primary)]"
               >
                 <LiveFire size={18} />
                 <span>Burn</span>

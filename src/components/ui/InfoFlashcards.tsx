@@ -13,27 +13,27 @@ interface FlashcardItem {
 const CARDS: FlashcardItem[] = [
   {
     step: '01',
-    badge: 'IDENTITY',
+    badge: 'Nicknames',
     title: 'Anonymous codenames',
     description:
-      'Everyone who joins receives a random codename and color—no sign-up, no email, and no phone number.',
+      'Everyone who joins gets a random codename and color—no sign-up, email, or phone number.',
     detail: 'Only your room code or invite link connects you.',
   },
   {
     step: '02',
-    badge: 'SELF-DESTRUCT',
+    badge: 'Ephemeral',
     title: 'Burn timers & Nuke',
     description:
-      'Set individual messages to auto-burn in 10s or 30s, or hit Nuke as host to erase the room for everyone.',
-    detail: 'Everything lives in server RAM only—nothing touches disk.',
+      'Set messages to auto-burn in 10s or 30s, or hit Nuke as host to erase the room for everyone.',
+    detail: 'Everything stays in server memory—nothing touches disk.',
   },
   {
     step: '03',
-    badge: 'INSIDE A ROOM',
+    badge: 'Tools',
     title: 'Chat, Q&A, polls & doodle',
     description:
-      'Switch cleanly between live encrypted chat, upvoted anonymous Q&A, instant polls, and a shared canvas.',
-    detail: 'Built-in Privacy Blur hides the screen when you switch tabs.',
+      'Switch between live encrypted chat, upvoted Q&A, instant polls, and a shared canvas.',
+    detail: 'Privacy Blur hides the screen when you switch tabs.',
   },
 ];
 
@@ -120,13 +120,9 @@ export function InfoFlashcards({ activeIndex, onChangeIndex }: InfoFlashcardsPro
             />
 
             <div className="relative z-10 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="rounded border border-[var(--border-strong)] bg-[var(--bg-ground)]/45 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[var(--text-primary)]">
-                  {card.badge}
-                </span>
-                <span className="text-[11px] text-[var(--text-muted)]">
-                  {card.step}
-                </span>
+              <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                <span className="font-medium">{card.badge}</span>
+                <span>{card.step}</span>
               </div>
 
               <h3 className="pt-1 text-base font-semibold tracking-tight text-[var(--text-primary)]">

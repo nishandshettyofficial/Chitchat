@@ -118,10 +118,7 @@ export function CardNav({ onToggleTheme, onSelectCard }: CardNavProps) {
                 className="reflective-card flex flex-col justify-between rounded-xl p-4 text-left transition-transform duration-150 hover:-translate-y-0.5"
               >
                 <div>
-                  <span className="text-[10px] font-semibold tracking-wider text-[var(--text-muted)]">
-                    {card.tag}
-                  </span>
-                  <h3 className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
+                  <h3 className="text-sm font-semibold text-[var(--text-primary)]">
                     {card.title}
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">

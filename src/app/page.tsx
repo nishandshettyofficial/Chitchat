@@ -21,7 +21,6 @@ export default function HomePage() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [ttl, setTtl] = useState<RoomTtlMinutes>(60);
-  const [e2ee, setE2ee] = useState(true);
   const [joinCode, setJoinCode] = useState('');
   const [activeCard, setActiveCard] = useState(0);
   const [creating, setCreating] = useState(false);
@@ -33,7 +32,7 @@ export default function HomePage() {
     setJoinCode(digits.length > 3 ? `${digits.slice(0, 3)}-${digits.slice(3)}` : digits);
   }
 
-  async function createWithOptions(selectedTtl: RoomTtlMinutes, selectedE2ee: boolean) {
+  async function createWithOptions(selectedTtl: RoomTtlMinutes) {
     setError(null);
     setCreating(true);
     try {
@@ -41,7 +40,7 @@ export default function HomePage() {
 
       socket.emit(
         'create_room',
-        { ttlMinutes: selectedTtl, e2ee: selectedE2ee },
+        { ttlMinutes: selectedTtl, e2ee: true },
         async (res: { ok: boolean; code?: string; hostToken?: string; error?: string }) => {
           setCreating(false);
           if (!res?.ok || !res.code) {
@@ -54,14 +53,11 @@ export default function HomePage() {
             } catch {}
           }
           try {
-            const key = selectedE2ee ? await deriveRoomKeyFromCode(res.code) : null;
-            if (key) {
-              try {
-                sessionStorage.setItem(`chitchat-key-${res.code}`, key);
-              } catch {}
-            }
-            const target = key ? `/room/${res.code}#k=${key}` : `/room/${res.code}`;
-            router.push(target);
+            const key = await deriveRoomKeyFromCode(res.code);
+            try {
+              sessionStorage.setItem(`chitchat-key-${res.code}`, key);
+            } catch {}
+            router.push(`/room/${res.code}#k=${key}`);
           } catch {
             setError('Failed to initialize encryption key');
           }
@@ -125,23 +121,15 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setE2ee((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs transition-colors duration-150 ${
-                    e2ee
-                      ? 'border-[var(--accent)]/40 bg-[var(--accent-dim)] font-medium text-[var(--accent)]'
-                      : 'border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                  }`}
-                >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)]">
                   <Lock className="h-3.5 w-3.5" />
-                  {e2ee ? 'Encrypted' : 'Standard'}
-                </button>
+                  End-to-end encrypted
+                </span>
               </div>
 
               <button
                 type="button"
-                onClick={() => createWithOptions(ttl, e2ee)}
+                onClick={() => createWithOptions(ttl)}
                 disabled={creating}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] px-5 py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
               >

@@ -31,9 +31,25 @@ export async function generateRoomKey(): Promise<string> {
 }
 
 export async function deriveRoomKeyFromCode(code: string): Promise<string> {
-  const encoded = new TextEncoder().encode(`chitchat-e2ee:${code.trim()}`);
-  const digest = await crypto.subtle.digest('SHA-256', encoded);
-  return toBase64Url(new Uint8Array(digest));
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(`chitchat-e2ee:${code.trim()}`),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt: enc.encode(`chitchat-salt-v1:${code.trim()}`),
+      iterations: 100_000,
+      hash: 'SHA-256',
+    },
+    baseKey,
+    256
+  );
+  return toBase64Url(new Uint8Array(bits));
 }
 
 export async function encryptText(

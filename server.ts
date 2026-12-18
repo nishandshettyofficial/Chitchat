@@ -40,7 +40,7 @@ app.prepare().then(() => {
         const validTtl: RoomTtlMinutes = ttl === 15 || ttl === 60 || ttl === 1440 ? ttl : 60;
         const room = roomManager.createRoom({
           ttlMinutes: validTtl,
-          e2ee: Boolean(payload?.e2ee),
+          e2ee: true,
           requireHostToken: true,
         });
         ack?.({ ok: true, code: room.code, hostToken: room.hostToken });

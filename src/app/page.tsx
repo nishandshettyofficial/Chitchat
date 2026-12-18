@@ -76,8 +76,8 @@ export default function HomePage() {
         creating={creating}
       />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-10">
-        <div className="grid w-full items-start gap-12 lg:grid-cols-12 lg:gap-16">
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-8">
+        <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Left column: Headline + Command Dock */}
           <section className="space-y-7 lg:col-span-6">
             <div className="space-y-3">
@@ -197,8 +197,8 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* Right column: Floating Flashcard Stack */}
-          <section className="lg:col-span-6 lg:pt-2">
+          {/* Right column: Floating Reflective Card Fan */}
+          <section className="lg:col-span-6">
             <InfoFlashcards />
           </section>
         </div>

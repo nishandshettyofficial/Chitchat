@@ -177,3 +177,51 @@ body {
 ::view-transition-new(root) {
   z-index: 9999;
 }
+
+@keyframes live-fire {
+  0%, 100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 4px rgba(255, 90, 31, 0.55));
+  }
+  35% {
+    transform: translateY(-1px) scale(1.08, 1.14) rotate(-3deg);
+    filter: drop-shadow(0 0 8px rgba(255, 115, 36, 0.85));
+  }
+  70% {
+    transform: translateY(0) scale(0.96, 1.04) rotate(2deg);
+    filter: drop-shadow(0 0 5px rgba(255, 69, 0, 0.65));
+  }
+}
+
+.animate-live-fire {
+  animation: live-fire 1.35s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+@keyframes burn-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-burn-rise {
+  animation: burn-rise 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-fire {
+    animation: none;
+  }
+  .animate-burn-rise {
+    animation: none;
+    opacity: 1;
+  }
+}

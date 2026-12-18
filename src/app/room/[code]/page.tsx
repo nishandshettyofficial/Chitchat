@@ -7,11 +7,11 @@ import {
   ArrowLeft,
   ArrowRight,
   BarChart3,
-  Bomb,
   Check,
   Copy,
   Eye,
   EyeOff,
+  Flame,
   HelpCircle,
   Lock,
   MessageSquare,
@@ -64,6 +64,7 @@ export default function RoomPage() {
   const [copied, setCopied] = useState(false);
   const [showPeers, setShowPeers] = useState(false);
   const [confirmNuke, setConfirmNuke] = useState(false);
+  const [isBurning, setIsBurning] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
   const [profileLoaded, setProfileLoaded] = useState(false);
   const [readyToJoin, setReadyToJoin] = useState(false);
@@ -218,7 +219,15 @@ export default function RoomPage() {
     };
 
     const onRoomNuked = () => {
-      setClosedReason('This room was nuked by the host. Everything has been wiped from memory.');
+      setConfirmNuke(false);
+      setIsBurning(true);
+      try {
+        sessionStorage.removeItem(`chitchat-profile-${roomCode}`);
+        sessionStorage.removeItem(`chitchat-key-${roomCode}`);
+      } catch {}
+      setTimeout(() => {
+        router.push('/');
+      }, 1800);
     };
 
     const onRoomExpired = () => {
@@ -417,35 +426,42 @@ export default function RoomPage() {
     <div className="relative flex h-screen flex-col overflow-hidden">
       {theme === 'dark' && <SideRays opacity={0.6} />}
 
-      {/* Top Floating Liquid Glass Capsule Navbar (matches landing page CardNav) */}
-      <header className="relative z-30 px-4 pt-4 sm:px-6">
-        <div className="liquid-glass mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2 sm:rounded-full sm:px-4">
+      {/* Top Floating Liquid Glass Capsule Navbar */}
+      <header
+        className={`relative z-30 px-4 pt-4 transition-[opacity,transform,filter] duration-[1500ms] ease-in sm:px-6 ${
+          isBurning ? 'pointer-events-none -translate-y-2 scale-[0.98] opacity-0 blur-sm' : ''
+        }`}
+      >
+        <div className="liquid-glass mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-2xl px-3.5 py-2 sm:rounded-full sm:px-5">
           {/* Left: Stealth ChitChat toggle + Room Code + Timer */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={toggleTheme}
               aria-label="Toggle color theme"
-              className="bg-transparent px-1 text-sm font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
+              className="bg-transparent text-sm font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
             >
               ChitChat
             </button>
 
             <span className="h-3.5 w-px bg-[var(--border-subtle)]" />
 
-            <span className="font-mono text-xs font-semibold tracking-wider text-[var(--text-primary)]">
-              {room.code}
+            <div className="flex items-center gap-1.5 rounded-full bg-[var(--bg-ground)]/50 px-2.5 py-1">
+              <span className="font-mono text-xs font-semibold tracking-wider text-[var(--text-primary)]">
+                {room.code}
+              </span>
+              {room.e2ee && (
+                <Lock className="h-3 w-3 text-[var(--text-secondary)]" aria-label="Encrypted" />
+              )}
+            </div>
+
+            <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
+              {remaining}
             </span>
-
-            {room.e2ee && (
-              <Lock className="h-3 w-3 text-[var(--text-secondary)]" aria-label="Encrypted" />
-            )}
-
-            <span className="text-xs text-[var(--text-muted)]">{remaining}</span>
           </div>
 
-          {/* Center: Mode Switcher Pills */}
-          <nav className="order-3 flex w-full items-center justify-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-ground)]/45 p-1 sm:order-2 sm:w-auto">
+          {/* Center: Clean Mode Switcher */}
+          <nav className="order-3 flex w-full items-center justify-center gap-1 sm:order-2 sm:w-auto">
             {CHANNELS.map((ch) => {
               const Icon = ch.icon;
               const active = activeTab === ch.id;
@@ -455,31 +471,33 @@ export default function RoomPage() {
                   key={ch.id}
                   type="button"
                   onClick={() => setActiveTab(ch.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors duration-150 ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
                     active
-                      ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      ? 'bg-[var(--text-primary)] text-[var(--bg-ground)]'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-surface)]/70 hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Icon className="h-3 w-3" />
+                  <Icon className="h-3.5 w-3.5" />
                   <span>{ch.label}</span>
                   {count > 0 && (
-                    <span className="text-[10px] opacity-70">{count}</span>
+                    <span className={`text-[10px] ${active ? 'opacity-75' : 'opacity-65'}`}>
+                      {count}
+                    </span>
                   )}
                 </button>
               );
             })}
           </nav>
 
-          {/* Right: Invite, Mobile Online toggle, Blur, Nuke */}
-          <div className="order-2 flex items-center gap-1.5 sm:order-3">
+          {/* Right: Invite, Mobile Online toggle, Blur, Live Burn */}
+          <div className="order-2 flex items-center gap-2 sm:order-3">
             <button
               type="button"
               onClick={handleCopy}
               title="Copy invite link"
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-3 text-[11px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             >
-              {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">{copied ? 'Copied' : 'Invite'}</span>
             </button>
 
@@ -487,9 +505,9 @@ export default function RoomPage() {
               type="button"
               onClick={() => setShowPeers((prev) => !prev)}
               aria-label="Online participants"
-              className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-[11px] text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)] lg:hidden"
+              className="inline-flex h-8 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 px-2.5 text-xs text-[var(--text-secondary)] transition-colors duration-150 hover:text-[var(--text-primary)] lg:hidden"
             >
-              <Users className="h-3 w-3" />
+              <Users className="h-3.5 w-3.5" />
               {room.participants.length}
             </button>
 
@@ -498,7 +516,7 @@ export default function RoomPage() {
               onClick={() => setPrivacyBlur((prev) => !prev)}
               title="Toggle Privacy Blur"
               aria-label="Toggle Privacy Blur"
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors duration-150 ${
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-150 ${
                 privacyBlur
                   ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/75 text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -508,33 +526,14 @@ export default function RoomPage() {
             </button>
 
             {me.isHost && (
-              confirmNuke ? (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => socket.emit('nuke_room')}
-                    className="h-7 rounded-full bg-[var(--danger)] px-2.5 text-[11px] font-medium text-white hover:opacity-90"
-                  >
-                    Confirm
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmNuke(false)}
-                    className="h-7 rounded-full border border-[var(--border-subtle)] px-2 text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmNuke(true)}
-                  className="inline-flex h-7 items-center gap-1 rounded-full border border-[var(--danger)]/35 bg-[var(--danger)]/10 px-2.5 text-[11px] font-medium text-[var(--danger)] transition-colors duration-150 hover:bg-[var(--danger)]/20"
-                >
-                  <Bomb className="h-3 w-3" />
-                  Nuke
-                </button>
-              )
+              <button
+                type="button"
+                onClick={() => setConfirmNuke(true)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#ff5a1f]/40 bg-[#ff5a1f]/10 px-3 text-xs font-medium text-[#ff6b35] transition-colors duration-150 hover:border-[#ff5a1f]/70 hover:bg-[#ff5a1f]/20"
+              >
+                <Flame className="animate-live-fire h-3.5 w-3.5 text-[#ff5a1f]" />
+                <span>Burn</span>
+              </button>
             )}
           </div>
         </div>
@@ -569,7 +568,11 @@ export default function RoomPage() {
       </header>
 
       {/* Centered Floating Glass Room Workspace + Right People Rail */}
-      <main className="relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-4 px-4 py-4 sm:px-6">
+      <main
+        className={`relative z-10 mx-auto flex min-h-0 w-full max-w-6xl flex-1 gap-4 px-4 py-4 transition-[opacity,transform,filter] duration-[1500ms] ease-in sm:px-6 ${
+          isBurning ? 'pointer-events-none scale-[0.96] opacity-0 blur-md' : ''
+        }`}
+      >
         <div className="apple-glass-elevated relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
           {room.e2ee && !e2eeKey && (
             <div className="border-b border-[var(--border-subtle)] bg-[var(--danger)]/10 px-4 py-2 text-center text-xs font-medium text-[var(--danger)]">
@@ -696,6 +699,68 @@ export default function RoomPage() {
           </div>
         </aside>
       </main>
+
+      {/* Burn Confirmation Modal */}
+      {confirmNuke && !isBurning && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="burn-dialog-title"
+        >
+          <div className="reflective-card w-full max-w-sm space-y-5 rounded-2xl p-6 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#ff5a1f]/40 bg-[#ff5a1f]/15">
+              <Flame className="animate-live-fire h-6 w-6 text-[#ff5a1f]" />
+            </div>
+
+            <div className="space-y-1.5">
+              <h2 id="burn-dialog-title" className="text-base font-semibold text-[var(--text-primary)]">
+                Burn this room?
+              </h2>
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                This will wipe all messages, Q&amp;A, polls, and doodles for everyone immediately.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmNuke(false)}
+                className="flex-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => socket.emit('nuke_room')}
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#ff5a1f] py-2.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
+              >
+                <Flame className="h-3.5 w-3.5" />
+                Burn Room
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Slow Burn Exit Transition Overlay */}
+      {isBurning && (
+        <div
+          className="animate-burn-rise fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 px-6 text-center"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 85%, rgba(255, 90, 31, 0.28) 0%, rgba(16, 8, 5, 0.92) 55%, rgba(0, 0, 0, 0.98) 100%)',
+          }}
+        >
+          <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#ff5a1f]/50 bg-[#ff5a1f]/20">
+            <Flame className="animate-live-fire h-8 w-8 text-[#ff6b35]" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-base font-semibold text-white">Burning room...</p>
+            <p className="text-xs text-white/65">Wiping everything from memory.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
   BarChart3,
   Bomb,
   Check,
@@ -20,7 +22,7 @@ import { ChatTab } from '@/components/room/ChatTab';
 import { DoodleTab } from '@/components/room/DoodleTab';
 import { PollsTab } from '@/components/room/PollsTab';
 import { QaTab } from '@/components/room/QaTab';
-import { AvatarBadge } from '@/components/ui/AvatarBadge';
+import { AvatarBadge, AvatarId, IdentityPicker } from '@/components/ui/AvatarBadge';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
 import { getSocket } from '@/lib/socket';
@@ -62,12 +64,31 @@ export default function RoomPage() {
   const [showPeers, setShowPeers] = useState(false);
   const [confirmNuke, setConfirmNuke] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
+  const [profileLoaded, setProfileLoaded] = useState(false);
+  const [readyToJoin, setReadyToJoin] = useState(false);
+  const [draftAvatar, setDraftAvatar] = useState<AvatarId>('ghost');
+  const [draftName, setDraftName] = useState('');
 
   useEffect(() => {
     setShareUrl(window.location.href);
     const match = window.location.hash.match(/k=([^&]+)/);
     setE2eeKey(match ? match[1] : null);
-  }, []);
+
+    if (roomCode) {
+      try {
+        const raw = sessionStorage.getItem(`chitchat-profile-${roomCode}`);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { codename?: string; avatar?: AvatarId };
+          if (parsed.avatar) setDraftAvatar(parsed.avatar);
+          if (parsed.codename) setDraftName(parsed.codename);
+          setReadyToJoin(true);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    setProfileLoaded(true);
+  }, [roomCode]);
 
   useEffect(() => {
     if (!room) return;
@@ -79,21 +100,15 @@ export default function RoomPage() {
   }, [room]);
 
   useEffect(() => {
-    if (!roomCode) return;
+    if (!roomCode || !readyToJoin) return;
     const socket = getSocket();
-
-    let savedProfile: { codename?: string; avatar?: string } = {};
-    try {
-      const raw = sessionStorage.getItem('chitchat-profile');
-      if (raw) savedProfile = JSON.parse(raw);
-    } catch {}
 
     socket.emit(
       'join_room',
       {
         code: roomCode,
-        codename: savedProfile.codename,
-        avatar: savedProfile.avatar,
+        codename: draftName.trim(),
+        avatar: draftAvatar,
       },
       (res: { ok: true; room: RoomSnapshot; participant: Participant } | { ok: false; error: string }) => {
         if (!res.ok) {
@@ -205,7 +220,20 @@ export default function RoomPage() {
       socket.off('room_nuked', onRoomNuked);
       socket.off('room_expired', onRoomExpired);
     };
-  }, [roomCode]);
+  }, [roomCode, readyToJoin, draftName, draftAvatar]);
+
+  function handleEnterRoom(e: React.FormEvent) {
+    e.preventDefault();
+    try {
+      sessionStorage.setItem(
+        `chitchat-profile-${roomCode}`,
+        JSON.stringify({ codename: draftName.trim(), avatar: draftAvatar })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    setReadyToJoin(true);
+  }
 
   async function handleCopy() {
     try {
@@ -234,6 +262,86 @@ export default function RoomPage() {
           </button>
         </div>
       </main>
+    );
+  }
+
+  if (!profileLoaded) {
+    return (
+      <main className="relative flex min-h-screen items-center justify-center px-6">
+        {theme === 'dark' && <SideRays />}
+      </main>
+    );
+  }
+
+  if (!readyToJoin) {
+    return (
+      <div className="relative flex min-h-screen flex-col justify-between overflow-hidden">
+        {theme === 'dark' && <SideRays />}
+
+        <header className="relative z-30 px-4 pt-4 sm:px-6">
+          <div className="liquid-glass mx-auto flex max-w-4xl items-center justify-between rounded-full px-4 py-2">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle color theme"
+                className="bg-transparent px-1 text-sm font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
+              >
+                ChitChat
+              </button>
+              <span className="h-3.5 w-px bg-[var(--border-subtle)]" />
+              <button
+                type="button"
+                onClick={() => router.push('/')}
+                className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back
+              </button>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-medium tracking-wider text-[var(--text-secondary)]">
+              <span>{roomCode}</span>
+              {e2eeKey && <Lock className="h-3 w-3 text-[var(--text-muted)]" />}
+            </div>
+          </div>
+        </header>
+
+        <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 items-center px-6 py-10">
+          <form
+            onSubmit={handleEnterRoom}
+            className="reflective-card w-full space-y-6 rounded-2xl p-6 sm:p-7"
+          >
+            <div className="flex items-center gap-3.5">
+              <AvatarBadge avatar={draftAvatar} size="lg" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  Room {roomCode}
+                </p>
+                <h1 className="truncate text-lg font-semibold text-[var(--text-primary)]">
+                  {draftName.trim() || 'Random alias'}
+                </h1>
+              </div>
+            </div>
+
+            <IdentityPicker
+              avatar={draftAvatar}
+              name={draftName}
+              onChangeAvatar={setDraftAvatar}
+              onChangeName={setDraftName}
+            />
+
+            <button
+              type="submit"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--text-primary)] py-3 text-sm font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90"
+            >
+              <span>Enter Room</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </form>
+        </main>
+
+        <div className="h-6" />
+      </div>
     );
   }
 

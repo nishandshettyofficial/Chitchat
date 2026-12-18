@@ -60,6 +60,7 @@ export function InfoFlashcards({ activeIndex, onChangeIndex }: InfoFlashcardsPro
   }
 
   function handlePointerMove(e: React.PointerEvent<HTMLButtonElement>) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;

@@ -126,7 +126,7 @@ export default function HomePage() {
                 Private rooms with a code.
               </h1>
               <p className="max-w-lg text-[15px] leading-relaxed text-[var(--text-secondary)]">
-                Create a temporary room, share the code or link, and talk freely without signing up or leaving any history behind.
+                Create a temporary room, share the code, and chat without signing up.
               </p>
             </div>
 

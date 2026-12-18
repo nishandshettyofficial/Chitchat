@@ -221,13 +221,13 @@ export default function RoomPage() {
     return (
       <main className="flex min-h-screen items-center justify-center px-6">
         <div className="apple-glass-elevated max-w-md space-y-4 rounded-2xl p-6 text-center">
-          <AlertTriangle className="mx-auto h-8 w-8 text-amber-400" />
+          <AlertTriangle className="mx-auto h-8 w-8 text-[var(--danger)]" />
           <h1 className="text-lg font-semibold">Room Unavailable</h1>
           <p className="text-sm text-[var(--text-secondary)]">{closedReason}</p>
           <button
             type="button"
             onClick={() => router.push('/')}
-            className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-black hover:opacity-90"
+            className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-ground)] hover:opacity-90"
           >
             Back to Home
           </button>
@@ -269,7 +269,7 @@ export default function RoomPage() {
             <button
               type="button"
               onClick={handleCopy}
-              className="rounded-md border border-[var(--border-subtle)] bg-white/5 px-2 py-1 text-xs text-[var(--text-secondary)]"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 text-xs text-[var(--text-secondary)]"
             >
               {copied ? 'Copied' : 'Invite'}
             </button>
@@ -277,7 +277,7 @@ export default function RoomPage() {
               type="button"
               onClick={() => setPrivacyBlur((prev) => !prev)}
               aria-label="Toggle privacy blur"
-              className="rounded-md border border-[var(--border-subtle)] bg-white/5 p-1.5 text-[var(--text-secondary)]"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)]"
             >
               {privacyBlur ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             </button>
@@ -285,7 +285,7 @@ export default function RoomPage() {
               <button
                 type="button"
                 onClick={() => (confirmNuke ? socket.emit('nuke_room') : setConfirmNuke(true))}
-                className="rounded-md bg-red-500/20 px-2 py-1 text-xs font-medium text-red-300"
+                className="rounded bg-[var(--danger)]/15 px-2 py-1 text-xs font-medium text-[var(--danger)]"
               >
                 {confirmNuke ? 'Confirm' : 'Nuke'}
               </button>
@@ -447,7 +447,7 @@ export default function RoomPage() {
               <button
                 type="button"
                 onClick={() => setConfirmNuke(true)}
-                className="flex w-full items-center justify-center gap-1.5 rounded border border-red-300 bg-red-50 py-1.5 text-xs font-medium text-red-700 transition-colors duration-150 hover:bg-red-100"
+                className="flex w-full items-center justify-center gap-1.5 rounded border border-[var(--danger)]/35 bg-[var(--danger)]/10 py-1.5 text-xs font-medium text-[var(--danger)] transition-colors duration-150 hover:bg-[var(--danger)]/20"
               >
                 <Bomb className="h-3.5 w-3.5" />
                 Nuke Room
@@ -468,7 +468,7 @@ export default function RoomPage() {
           </div>
           <div className="flex items-center gap-3">
             {room.e2ee && !e2eeKey && (
-              <span className="text-xs text-amber-400">
+              <span className="text-xs font-medium text-[var(--danger)]">
                 Missing #k= key in URL
               </span>
             )}
@@ -548,7 +548,7 @@ export default function RoomPage() {
             <button
               type="button"
               onClick={() => setPrivacyBlur(false)}
-              className="rounded bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white"
+              className="rounded-lg bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-ground)]"
             >
               Reveal Room
             </button>

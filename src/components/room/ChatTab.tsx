@@ -250,7 +250,7 @@ export function ChatTab({
           <button
             type="submit"
             disabled={!draft.trim() || (e2ee && !e2eeKey)}
-            className="inline-flex items-center gap-1.5 rounded bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded bg-[var(--text-primary)] px-4 py-2 text-sm font-medium text-[var(--bg-ground)] transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             <Send className="h-3.5 w-3.5" />
             Send

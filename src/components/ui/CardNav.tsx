@@ -64,7 +64,7 @@ export function CardNav({ onToggleTheme, onSelectCard }: CardNavProps) {
               aria-label="Toggle color theme"
               className="cursor-pointer bg-transparent px-1 text-[15px] font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
             >
-              ChitChat
+              Chitzi
             </button>
           </div>
 

@@ -3,7 +3,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'ChitChat — Temporary Private Rooms',
+  title: 'Chitzi — Temporary Private Rooms',
   description:
     'Create a temporary room with a unique code, share the link, and chat without signing up.',
 };

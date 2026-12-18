@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cz-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#14161d" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
+    <linearGradient id="cz-fire" x1="34" y1="18" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffd043" />
+      <stop offset="55%" stop-color="#ff5a1f" />
+      <stop offset="100%" stop-color="#d92600" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian squircle base with subtle metallic rim -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#cz-bg)" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" />
+
+  <!-- Left geometric speech-C shard (crisp white) -->
+  <path
+    d="M36 16H24.5C18.7 16 14 20.7 14 26.5V37.5C14 43.3 18.7 48 24.5 48H28L23 54.5L35 48H37V40.5H25.5C23.6 40.5 22 38.9 22 37V27C22 25.1 23.6 23.5 25.5 23.5H36V16Z"
+    fill="#f8fafc"
+  />
+
+  <!-- Offset electric ember lightning-slash accent -->
+  <path
+    d="M42.5 15L35.5 31H43L37.5 49L51 28H43.5L49 15H42.5Z"
+    fill="url(#cz-fire)"
+  />
+</svg>

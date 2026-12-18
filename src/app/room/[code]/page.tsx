@@ -376,7 +376,7 @@ export default function RoomPage() {
                 aria-label="Toggle color theme"
                 className="bg-transparent px-1 text-sm font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
               >
-                ChitChat
+                Chitzi
               </button>
               <span className="h-3.5 w-px bg-[var(--border-subtle)]" />
               <button
@@ -475,7 +475,7 @@ export default function RoomPage() {
               aria-label="Toggle color theme"
               className="bg-transparent text-sm font-semibold tracking-tight text-[var(--text-primary)] focus:outline-none"
             >
-              ChitChat
+              Chitzi
             </button>
 
             <span className="h-3.5 w-px bg-[var(--border-subtle)]" />

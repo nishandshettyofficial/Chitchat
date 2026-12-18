@@ -129,7 +129,7 @@ export function DoodleTab({ strokes, onStroke, onUndo, onClear }: DoodleTabProps
     const url = exportCanvas.toDataURL('image/png');
     const link = document.createElement('a');
     link.href = url;
-    link.download = `chitchat-doodle-${Date.now()}.png`;
+    link.download = `chitzi-doodle-${Date.now()}.png`;
     link.click();
   }
 

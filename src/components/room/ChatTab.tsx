@@ -43,11 +43,7 @@ export function ChatTab({
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
-    function cycleBurn() {
-    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
-  }
-
-  return () => clearInterval(timer);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -70,11 +66,7 @@ export function ChatTab({
       if (active) setDecryptedMap(next);
     }
     decryptAll();
-    function cycleBurn() {
-    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
-  }
-
-  return () => {
+    return () => {
       active = false;
     };
   }, [messages, e2ee, e2eeKey]);
@@ -114,9 +106,9 @@ export function ChatTab({
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       {/* Message stream */}
-      <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6">
+      <div className="flex flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6">
         {messages.length === 0 ? (
-          <div className="flex h-full items-center justify-center">
+          <div className="flex flex-1 items-center justify-center">
             <div className="reflective-card flex w-full max-w-md flex-col items-center gap-5 rounded-2xl p-6 sm:flex-row sm:items-center sm:text-left">
               {shareUrl && (
                 <div className="shrink-0 rounded-xl bg-white p-2.5">
@@ -159,95 +151,173 @@ export function ChatTab({
             </div>
           </div>
         ) : (
-          messages.map((msg) => {
-            const isMine = msg.senderId === myId;
-            const burnLeft = msg.expiresAt ? Math.max(0, Math.ceil((msg.expiresAt - now) / 1000)) : null;
-            const text = decryptedMap[msg.id] ?? '...';
+          <div className="mt-auto flex flex-col">
+            {/* Subtle session banner */}
+            <div className="mb-6 flex items-center justify-center gap-2 text-[11px] text-[var(--text-muted)]">
+              {e2ee && <Lock className="h-3 w-3" />}
+              <span>
+                {e2ee ? 'End-to-end encrypted' : 'In-memory session'} · Room {roomCode}
+              </span>
+            </div>
 
-            function cycleBurn() {
-    setBurnSeconds((prev) => (prev === undefined ? 10 : prev === 10 ? 30 : undefined));
-  }
+            {messages.map((msg, idx) => {
+              const prev = idx > 0 ? messages[idx - 1] : null;
+              const next = idx < messages.length - 1 ? messages[idx + 1] : null;
+              const sameSenderAsPrev = prev?.senderId === msg.senderId;
+              const sameSenderAsNext = next?.senderId === msg.senderId;
+              const isMine = msg.senderId === myId;
+              const burnLeft = msg.expiresAt
+                ? Math.max(0, Math.ceil((msg.expiresAt - now) / 1000))
+                : null;
+              const text = decryptedMap[msg.id] ?? '...';
 
-  return (
-              <div key={msg.id} className={`group flex items-start gap-3 ${isMine ? 'flex-row-reverse text-right' : ''}`}>
+              const bubbleShape = isMine
+                ? sameSenderAsPrev && sameSenderAsNext
+                  ? 'rounded-2xl rounded-r-md'
+                  : sameSenderAsPrev
+                  ? 'rounded-2xl rounded-tr-md'
+                  : sameSenderAsNext
+                  ? 'rounded-2xl rounded-br-md'
+                  : 'rounded-2xl rounded-br-sm'
+                : sameSenderAsPrev && sameSenderAsNext
+                ? 'rounded-2xl rounded-l-md'
+                : sameSenderAsPrev
+                ? 'rounded-2xl rounded-tl-md'
+                : sameSenderAsNext
+                ? 'rounded-2xl rounded-bl-md'
+                : 'rounded-2xl rounded-bl-sm';
+
+              return (
                 <div
-                  className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
-                  style={{ backgroundColor: msg.senderColor }}
+                  key={msg.id}
+                  className={`group flex items-end gap-2.5 ${
+                    isMine ? 'flex-row-reverse' : 'flex-row'
+                  } ${sameSenderAsPrev ? 'mt-1' : 'mt-4 first:mt-0'}`}
                 >
-                  {msg.senderCodename[0]}
-                </div>
-                <div className={`min-w-0 max-w-[78%] ${isMine ? 'items-end' : ''}`}>
-                  <div className={`flex flex-wrap items-center gap-2 ${isMine ? 'justify-end' : ''}`}>
-                    <span className="text-xs font-semibold text-[var(--text-primary)]">
-                      {msg.senderCodename}
-                      {isMine ? ' (you)' : ''}
-                    </span>
-                    <span className="text-[11px] text-[var(--text-muted)]">
-                      {new Date(msg.createdAt).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
-                    {burnLeft !== null && (
-                      <span className="inline-flex items-center gap-1 rounded bg-[var(--accent-dim)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--accent)]">
-                        <Flame className="h-2.5 w-2.5" />
-                        {burnLeft}s
-                      </span>
+                  {/* Subtle avatar only on last message of a sender's group */}
+                  <div className="w-6 shrink-0">
+                    {!sameSenderAsNext && (
+                      <div
+                        className="flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[10px] font-semibold text-[var(--text-primary)]"
+                        title={msg.senderCodename}
+                      >
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{ backgroundColor: msg.senderColor }}
+                        />
+                      </div>
                     )}
                   </div>
 
-                  <p
-                    className={`mt-1 inline-block whitespace-pre-wrap break-words rounded-md px-3.5 py-2 text-left text-sm leading-relaxed ${
-                      isMine
-                        ? 'bg-[var(--bubble-mine-bg)] text-[var(--bubble-mine-fg)]'
-                        : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  <div
+                    className={`flex max-w-[78%] flex-col ${
+                      isMine ? 'items-end' : 'items-start'
                     }`}
                   >
-                    {text}
-                  </p>
-
-                  {/* Reactions row */}
-                  <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 ${isMine ? 'justify-end' : ''}`}>
-                    {Object.entries(msg.reactions).map(([emoji, users]) => (
-                      <button
-                        key={emoji}
-                        type="button"
-                        onClick={() => onReact(msg.id, emoji)}
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-colors ${
-                          users.includes(myId)
-                            ? 'border-[var(--accent)] bg-[var(--accent-dim)] text-[var(--text-primary)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    {/* Sender name & timestamp only on first message of group */}
+                    {!sameSenderAsPrev && (
+                      <div
+                        className={`mb-1 flex items-center gap-2 px-1 text-[11px] text-[var(--text-muted)] ${
+                          isMine ? 'flex-row-reverse' : ''
                         }`}
                       >
-                        <span>{emoji}</span>
-                        <span className="text-[11px]">{users.length}</span>
-                      </button>
-                    ))}
+                        <span className="font-medium text-[var(--text-secondary)]">
+                          {msg.senderCodename}
+                          {isMine ? ' (you)' : ''}
+                        </span>
+                        <span>
+                          {new Date(msg.createdAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      </div>
+                    )}
 
-                    <div className="hidden items-center gap-0.5 group-hover:inline-flex">
-                      {QUICK_EMOJIS.map((emoji) => (
-                        <button
-                          key={emoji}
-                          type="button"
-                          onClick={() => onReact(msg.id, emoji)}
-                          className="rounded px-1 py-0.5 text-xs opacity-60 transition-opacity hover:bg-[var(--bg-elevated)] hover:opacity-100"
-                        >
-                          {emoji}
-                        </button>
-                      ))}
+                    <div
+                      className={`flex items-center gap-2 ${
+                        isMine ? 'flex-row-reverse' : 'flex-row'
+                      }`}
+                    >
+                      {/* Message Bubble */}
+                      <div
+                        className={`relative overflow-hidden px-4 py-2.5 text-sm leading-relaxed ${bubbleShape} ${
+                          isMine
+                            ? 'reflective-card text-[var(--text-primary)]'
+                            : 'liquid-glass text-[var(--text-primary)]'
+                        }`}
+                      >
+                        <p className="whitespace-pre-wrap break-words">{text}</p>
+
+                        {burnLeft !== null && msg.burnSeconds && (
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--text-muted)]">
+                              <Flame className="h-2.5 w-2.5" />
+                              {burnLeft}s
+                            </span>
+                            <div className="h-0.5 flex-1 overflow-hidden rounded-full bg-[var(--border-subtle)]">
+                              <div
+                                className="h-full bg-[var(--text-primary)] transition-[width] duration-500 ease-linear"
+                                style={{
+                                  width: `${Math.min(100, (burnLeft / msg.burnSeconds) * 100)}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Hover reaction bar */}
+                      <div className="liquid-glass flex items-center gap-0.5 rounded-full px-1.5 py-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+                        {QUICK_EMOJIS.map((emoji) => (
+                          <button
+                            key={emoji}
+                            type="button"
+                            onClick={() => onReact(msg.id, emoji)}
+                            className="rounded-full px-1 py-0.5 text-xs transition-transform duration-150 hover:scale-110"
+                          >
+                            {emoji}
+                          </button>
+                        ))}
+                      </div>
                     </div>
+
+                    {/* Active reactions */}
+                    {Object.keys(msg.reactions).length > 0 && (
+                      <div
+                        className={`mt-1 flex flex-wrap gap-1 px-1 ${
+                          isMine ? 'justify-end' : 'justify-start'
+                        }`}
+                      >
+                        {Object.entries(msg.reactions).map(([emoji, users]) => (
+                          <button
+                            key={emoji}
+                            type="button"
+                            onClick={() => onReact(msg.id, emoji)}
+                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors duration-150 ${
+                              users.includes(myId)
+                                ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                            }`}
+                          >
+                            <span>{emoji}</span>
+                            <span>{users.length}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+          </div>
         )}
         <div ref={bottomRef} />
       </div>
 
       {/* Typing indicator */}
       {peerTypingCount > 0 && (
-        <div className="px-4 pb-1 text-[11px] text-[var(--text-muted)] sm:px-6">
+        <div className="px-6 pb-1.5 text-[11px] text-[var(--text-muted)]">
           {peerTypingCount === 1 ? 'Someone is typing...' : `${peerTypingCount} people are typing...`}
         </div>
       )}
@@ -258,19 +328,18 @@ export function ChatTab({
         className="border-t border-[var(--border-subtle)] px-4 py-3 sm:px-5"
       >
         <div className="liquid-glass flex items-center gap-2 rounded-full px-2 py-1.5">
-          {/* Compact burn-after-read cycle pill */}
           <button
             type="button"
             onClick={cycleBurn}
             title="Cycle burn-after-read timer"
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs transition-colors duration-150 ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors duration-150 ${
               burnSeconds
                 ? 'border-[var(--border-strong)] bg-[var(--bg-elevated)] font-medium text-[var(--text-primary)]'
                 : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Flame className="h-3.5 w-3.5" />
-            {burnSeconds ? `${burnSeconds}s` : 'Off'}
+            <span>{burnSeconds ? `Burn ${burnSeconds}s` : 'Burn off'}</span>
           </button>
 
           <input

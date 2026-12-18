@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock } from 'lucide-react';
+import { CardNav } from '@/components/ui/CardNav';
 import { InfoFlashcards } from '@/components/ui/InfoFlashcards';
 import { SideRays } from '@/components/ui/SideRays';
 import { useTheme } from '@/components/ui/ThemeToggle';
@@ -67,19 +68,12 @@ export default function HomePage() {
     <div className="relative flex min-h-screen flex-col justify-between overflow-hidden">
       {theme === 'dark' && <SideRays />}
 
-      {/* Top-left wordmark doubles as stealth Day/Dark toggle */}
-      <header className="relative z-10">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle color theme"
-            className="cursor-pointer bg-transparent p-0 text-[15px] font-semibold text-[var(--text-primary)] focus:outline-none"
-          >
-            ChitChat
-          </button>
-        </div>
-      </header>
+      <CardNav
+        onToggleTheme={toggleTheme}
+        onQuickCreate={(selectedTtl) => createWithOptions(selectedTtl, e2ee)}
+        onSwitchToJoin={() => setMode('join')}
+        creating={creating}
+      />
 
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-6 py-10">
         <div className="grid w-full items-start gap-12 lg:grid-cols-12 lg:gap-16">
